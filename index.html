@@ -1,0 +1,2152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>MathScope: разработка веб-инструмента для графического анализа уравнений и неравенств</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#0b0d12;color:#e9eef6}
+  .wrap{max-width:960px;margin:0 auto;padding:20px}
+  .card{background:#0f1720;border:1px solid #203046;border-radius:10px;padding:18px;margin:14px 0}
+  h1{margin:0 0 8px}
+  input,button,select,textarea{font:inherit}
+  input[type=text],textarea{width:100%;padding:10px 12px;background:#0b1220;border:1px solid #24354f;border-radius:8px;color:#e9eef6}
+  select{padding:8px 10px;border-radius:8px;background:#0b1220;border:1px solid #24354f;color:#e9eef6}
+  button{padding:9px 14px;border-radius:8px;border:1px solid #3a63ff;background:#2040ff;color:#fff;cursor:pointer}
+  .muted{color:#9fb0d0;font-size:13px}
+  .flash{padding:10px;border-radius:8px;margin:10px 0}
+  .ok{background:#10301b;border:1px solid #1f5b32}
+  .bad{background:#2a0e0e;border:1px solid #5e1b1b}
+  .warn{background:#2a1d0e;border:1px solid #7a5a2a}
+  code{background:#08111b;padding:2px 6px;border-radius:6px;border:1px solid #1a2a42}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1 1 220px}
+  small{color:#8ea2c9}
+  .kbd{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:12px}
+  .key{user-select:none;padding:10px;border-radius:8px;border:1px solid #24354f;background:#0b1220;text-align:center}
+  .key:active{transform:translateY(1px)}
+  .key.w2{grid-column:span 2}
+  .key.w3{grid-column:span 3}
+  .key.w4{grid-column:span 4}
+  .key.accent{background:#1a2a5a;border-color:#3a63ff}
+  .key.warn{background:#3a1a1a;border-color:#7a3a3a}
+  .key.gray{background:#0f1726;border-color:#2a3b55}
+/* Кнопки опросника — лёгкий ресет ширины и выравнивание */
+#existQuiz .key { display:inline-block; min-width:110px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧮 MathScope: разработка веб-инструмента для графического анализа уравнений и неравенств</h1>
+  <div class="muted">Ввод: уравнения или неравенства (<code>= &lt; &lt;= &gt; &gt;=</code>). Примеры: <code>x-2&lt;=0</code>, <code>2*x^3-1&gt;0</code>.</div>
+
+  <div class="card">
+    <div class="row">
+      <div class="col">
+        <label><small>Выражение</small></label>
+        <input id="eq" type="text" value="x-2>0" onkeydown="if(event.key==='Enter') start();">
+        <!-- Клавиатура для ввода выражения -->
+        <div class="kbd" id="kbd" data-target="eq">
+          <button type="button" class="key">7</button>
+          <button type="button" class="key">8</button>
+          <button type="button" class="key">9</button>
+          <button type="button" class="key">/</button>
+          <button type="button" class="key">*</button>
+          <button type="button" class="key">-</button>
+          <button type="button" class="key">+</button>
+          <button type="button" class="key gray" data-action="left">←</button>
+          <button type="button" class="key gray" data-action="right">→</button>
+          <button type="button" class="key warn" data-action="back">⌫</button>
+
+          <button type="button" class="key">4</button>
+          <button type="button" class="key">5</button>
+          <button type="button" class="key">6</button>
+          <button type="button" class="key">(</button>
+          <button type="button" class="key">)</button>
+          <button type="button" class="key">,</button>
+          <button type="button" class="key">.</button>
+          <button type="button" class="key accent" data-insert="=0">=0</button>
+          <button type="button" class="key gray w2" data-action="clear">Очистить</button>
+
+          <button type="button" class="key">1</button>
+          <button type="button" class="key">2</button>
+          <button type="button" class="key">3</button>
+          <button type="button" class="key">x</button>
+          <button type="button" class="key">y</button>
+          <button type="button" class="key" data-insert="^">^</button>
+<button type="button" class="key" data-insert="π">π</button>
+          <button type="button" class="key" data-template="sqrt(•)">sqrt()</button>
+          <button type="button" class="key" data-template="(•)/(•)">a⁄b</button>
+          <button type="button" class="key" data-template="|•|">|x|</button>
+          <button type="button" class="key" data-template="abs(•)">abs()</button>
+<!-- Новый ряд: тригонометрия и спец. функции -->
+          <button type="button" class="key" data-template="sin(•)">sin</button>
+          <button type="button" class="key" data-template="cos(•)">cos</button>
+          <button type="button" class="key" data-template="tg(•)">tg</button>
+          <button type="button" class="key" data-template="ctg(•)">ctg</button>
+          <button type="button" class="key" data-template="lg(•)">lg</button>
+          <button type="button" class="key" data-insert="π">π</button>
+          <button type="button" class="key" data-insert="°">°</button>
+          <button type="button" class="key" data-insert="e">e</button>
+
+          <button type="button" class="key accent w2" data-action="start">Начать</button>
+
+          <button type="button" class="key w2">0</button>
+          <button type="button" class="key">=</button>
+          <button type="button" class="key" data-insert="<">&lt;</button>
+          <button type="button" class="key" data-insert="<=">&lt;=</button>
+          <button type="button" class="key" data-insert=">">&gt;</button>
+          <button type="button" class="key" data-insert=">=">&gt;=</button>
+          <button type="button" class="key">;</button>
+          <button type="button" class="key">:</button>
+          <button type="button" class="key">%</button>
+        </div>
+      </div>
+
+      <div class="col">
+        <label><small>Степень (Авто по умолчанию)</small></label>
+        <select id="degree">
+          <option value="auto" selected>Авто</option>
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+          <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+
+      <div class="col">
+        <label><small>Режим</small></label>
+        <select id="mode">
+          <option value="auto" selected>Авто (уравн./неравн.)</option>
+          <option value="calc">Калькулятор</option>
+          <option value="system">Система (x,y)</option>
+          <option value="simplify">Упрощение</option>
+        </select>
+        <small class="muted">«Калькулятор» — выражение без знаков сравнения и без переменных.</small>
+      </div>
+
+      <div class="col" id="eq2wrap" style="display:none">
+        <label><small>Второе уравнение (для системы)</small></label>
+        <input id="eq2" type="text" value="y-3=0" onkeydown="if(event.key==='Enter') start();">
+        <small class="muted">Пример: <code>x+y=5</code> и <code>x-2*y&gt;=1</code>. Допустимы знаки «=», «&lt;», «&lt;=», «&gt;», «&gt;=».</small>
+      </div>
+    </div>
+    <br>
+    <button id="btnStart" onclick="start()">Начать</button>
+    <div id="msg1"></div>
+  </div>
+
+  <div class="card" id="cardAnswer" style="display:none">
+    <h3 id="answerTitle">Шаг — ваш итоговый ответ</h3>
+    <div id="answerHint" class="muted"></div><br>
+<!-- Опросник: есть ли решения (для режимов системы) -->
+<div id="existQuiz" style="display:none; margin:6px 0 12px 0">
+  <div class="row" style="gap:8px; align-items:center">
+    <div class="col" style="flex:0 0 auto">
+      <small class="muted">Есть ли решения?</small>
+    </div>
+    <div class="col" style="flex:0 0 auto; display:flex; gap:8px">
+      <button id="pollYes" type="button" class="key accent w2" style="grid-column:auto">Есть решения</button>
+      <button id="pollNo"  type="button" class="key warn w2"   style="grid-column:auto">Нет решений</button>
+    </div>
+    <div class="col" style="flex:0 0 auto; display:flex; gap:8px">
+      <button id="btnEnterSolution" type="button" class="key w3" style="display:none; grid-column:auto">Ввести решение</button>
+    </div>
+  </div>
+  <small class="muted">Сначала ответьте на вопрос. Если «Есть решения», нажмите «Ввести решение».</small>
+</div>
+    <input id="ans" type="text" placeholder="" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="kbd" id="kbdAns" data-target="ans" style="display:none">
+      <button type="button" class="key">7</button><button type="button" class="key">8</button><button type="button" class="key">9</button><button type="button" class="key">/</button><button type="button" class="key">*</button><button type="button" class="key">-</button><button type="button" class="key">+</button><button type="button" class="key gray" data-action="left">←</button><button type="button" class="key gray" data-action="right">→</button><button type="button" class="key warn" data-action="back">⌫</button>
+      <button type="button" class="key">4</button><button type="button" class="key">5</button><button type="button" class="key">6</button><button type="button" class="key">(</button><button type="button" class="key">)</button><button type="button" class="key">,</button><button type="button" class="key">.</button><button type="button" class="key">;</button><button type="button" class="key gray w2" data-action="clear">Очистить</button>
+      <button type="button" class="key">1</button><button type="button" class="key">2</button><button type="button" class="key">3</button><button type="button" class="key" data-template="sqrt(•)">sqrt()</button><button type="button" class="key" data-template="abs(•)">abs()</button><button type="button" class="key">[</button><button type="button" class="key">]</button><button type="button" class="key">∪</button><button type="button" class="key w2" data-insert="-∞">-∞</button><button type="button" class="key w2" data-insert="+∞">+∞</button>
+<!-- Тригонометрия и спец. функции в поле ответа -->
+      <button type="button" class="key" data-template="sin(•)">sin</button>
+      <button type="button" class="key" data-template="cos(•)">cos</button>
+      <button type="button" class="key" data-template="tg(•)">tg</button>
+      <button type="button" class="key" data-template="ctg(•)">ctg</button>
+      <button type="button" class="key" data-template="lg(•)">lg</button>
+      <button type="button" class="key" data-insert="π">π</button>
+      <button type="button" class="key" data-insert="°">°</button>
+      <button type="button" class="key" data-insert="e">e</button>
+      <button type="button" class="key w2">0</button>
+      <button type="button" class="key accent w3" data-action="check">Проверить</button>
+      <button type="button" class="key gray w3" data-action="explain">Объяснение</button>
+    </div>
+    <br>
+    <button id="btnCheck">Проверить ответ</button>
+    <button id="btnExplain" style="display:none">Показать объяснение</button>
+    <div id="msg2"></div>
+  </div>
+
+  <div class="card" id="cardPlot" style="display:none">
+    <h3>График F(x) = LHS − RHS</h3>
+    <div class="row" style="align-items:flex-end; gap:10px">
+      <div class="col" style="min-width:260px">
+        <label><small>Область построения</small></label>
+        <div class="row" style="gap:8px">
+          <div class="col"><input id="xmin" type="text" value="-10"></div>
+          <div class="col"><input id="xmax" type="text" value="10"></div>
+          <div class="col"><input id="ymin" type="text" value="-10"></div>
+          <div class="col"><input id="ymax" type="text" value="10"></div>
+        </div>
+        <small class="muted">Порядок: x<sub>min</sub>, x<sub>max</sub>, y<sub>min</sub>, y<sub>max</sub></small>
+        <div style="margin-top:8px" class="row">
+          <button id="btnRedraw">Перерисовать</button>
+          <button id="btnZoomIn">Зум +</button>
+          <button id="btnZoomOut">Зум −</button>
+          <button id="btnReset">Сброс</button>
+        </div>
+      </div>
+      <div class="col" style="min-width:220px">
+        <label><small>Размер полотна (до 1000×1000)</small></label>
+        <div class="row" style="gap:8px">
+          <div class="col"><input id="wpx" type="text" value="700"></div>
+          <div class="col"><input id="hpx" type="text" value="420"></div>
+        </div>
+        <div style="margin-top:8px" class="row">
+          <button id="btnResize">Применить размер</button>
+        </div>
+      </div>
+    </div>
+    <div style="overflow:auto; margin-top:10px">
+      <canvas id="plot" width="700" height="420" style="background:#0b1220;border:1px solid #24354f;border-radius:8px"></canvas>
+<div id="plotLegend" class="muted" style="margin-top:8px; line-height:1.4">
+  <div><span style="display:inline-block;width:10px;height:10px;background:#3a63ff;border-radius:2px;vertical-align:middle;margin-right:6px"></span>График F(x) (синяя линия)</div>
+  <div><span style="display:inline-block;width:10px;height:10px;background:#2ecc71;opacity:.35;border-radius:2px;vertical-align:middle;margin-right:6px"></span>Решение неравенства (1D) — зелёная заливка; край: зелёные/жёлтые метки</div>
+  <div><span style="display:inline-block;width:10px;height:10px;background:#f1c40f;opacity:.45;border-radius:2px;vertical-align:middle;margin-right:6px"></span>В 2D: область первого неравенства (жёлтая)</div>
+  <div><span style="display:inline-block;width:10px;height:10px;background:#3a63ff;opacity:.45;border-radius:2px;vertical-align:middle;margin-right:6px"></span>В 2D: область второго неравенства (синяя)</div>
+  <div><span style="display:inline-block;width:10px;height:10px;background:repeating-linear-gradient(45deg, #ff69b4, #ff69b4 2px, transparent 2px, transparent 6px);border-radius:2px;vertical-align:middle;margin-right:6px"></span>Пересечение (2D) — розовая штриховка</div>
+</div>
+    </div>
+    <small class="muted">Корни подписываю числом (округление до ~1e-9).</small>
+  </div>
+
+  <div class="card" id="cardExplain" style="display:none">
+    <h3>Объяснение</h3>
+    <div id="expBody" class="muted"></div>
+    <br>
+    <button onclick="show('cardAnswer')">Назад</button>
+  </div>
+
+  <div class="card" id="cardDone" style="display:none">
+    <h3>Готово ✅</h3>
+    <div id="doneInfo" class="muted"></div>
+    <br>
+    <button onclick="location.reload()">Начать заново</button>
+  </div>
+</div>
+
+<script>
+/* ============ Утилиты UI ============ */
+function byId(id){ return document.getElementById(id); }
+function show(id){
+  var list = ['cardAnswer','cardExplain','cardDone'];
+  for(var i=0;i<list.length;i++){ var n=byId(list[i]); if(n) n.style.display='none'; }
+  if(id) byId(id).style.display='';
+}
+function flash(where,cls,html){
+  var el = byId(where);
+  if(el) el.innerHTML = '<div class="flash '+cls+'">'+html+'</div>';
+}
+
+/* ============ Клавиатуры (общая обработка) ============ */
+function insertAtCursor(input, text){
+  var el = input;
+  var start = el.selectionStart !== null ? el.selectionStart : el.value.length;
+  var end = el.selectionEnd !== null ? el.selectionEnd : el.value.length;
+  el.value = el.value.slice(0,start) + text + el.value.slice(end);
+  var caret = start + text.length;
+  el.setSelectionRange(caret, caret);
+  el.focus();
+}
+function smartTemplate(input, pattern){
+  var marker='•';
+  var idx = pattern.indexOf(marker);
+  var txt = pattern.split(marker).join('');
+  insertAtCursor(input, txt);
+  if(idx>=0){
+    var pos = input.selectionStart || 0;
+    var caret = pos - (pattern.length - idx - 1);
+    input.setSelectionRange(caret, caret);
+  }
+}
+
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('.kbd .key');
+  if(!btn) return;
+  var kbd = e.target.closest('.kbd');
+  var targetId = (kbd && kbd.dataset.target) || 'eq';
+  var input = byId(targetId);
+
+  var act = btn.dataset.action;
+  var ins = btn.dataset.insert;
+  var tpl = btn.dataset.template;
+
+  if(act === 'back'){
+    var s = input.selectionStart !== null ? input.selectionStart : input.value.length;
+    var epos = input.selectionEnd !== null ? input.selectionEnd : input.value.length;
+    if(s !== epos){ input.value = input.value.slice(0,s) + input.value.slice(epos); input.setSelectionRange(s,s); }
+    else if(s>0){ input.value = input.value.slice(0,s-1) + input.value.slice(s); input.setSelectionRange(s-1,s-1); }
+    input.focus(); return;
+  }
+  if(act === 'left'){ var s = input.selectionStart || 0; var p = Math.max(0,s-1); input.setSelectionRange(p,p); input.focus(); return; }
+  if(act === 'right'){ var s = input.selectionStart || 0; var p = Math.min(input.value.length,s+1); input.setSelectionRange(p,p); input.focus(); return; }
+  if(act === 'clear'){ input.value = ''; input.focus(); return; }
+  if(act === 'start'){ start(); return; }
+  if(act === 'check'){ checkFinal(); return; }
+  if(act === 'explain'){ showExplanation(); return; }
+
+  if(tpl){ smartTemplate(input, tpl); return; }
+  if(typeof ins === 'string'){ insertAtCursor(input, ins); return; }
+  insertAtCursor(input, btn.textContent.trim());
+});
+
+/* Поле ответа — только экранная клава */
+(function(){
+  var a = byId('ans');
+  a.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); checkFinal(); return; }
+    var allowed = ['Tab','ArrowLeft','ArrowRight','Home','End'];
+    if(allowed.indexOf(e.key)>=0) return;
+    e.preventDefault();
+  }, {capture:true});
+})();
+
+/* ============ Нормализация и безопасная оценка ============ */
+function normalize(expr){
+  var s = (expr||'').toString();
+  s = s.replace(/\s+/g,'');
+  s = s.replace(/[Хх]/g,'x').replace(/X/g,'x');
+  s = s.replace(/[−–—]/g,'-').replace(/[×∙·•]/g,'*');
+  s = s.replace(/,(\d)/g,'.$1');
+  s = s.replace(/√/g,'sqrt');
+  // |...| -> abs(...)
+  s = s.replace(/\|\s*/g, '|').replace(/\s*\|/g, '|');
+  let _guard = 0;
+  while (/\|[^|]+\|/.test(s) && _guard++ < 100) {
+    s = s.replace(/\|([^|]+)\|/g, 'abs($1)');
+  }
+  // поддержка степеней
+  s = s.replace(/²/g,'^2').replace(/³/g,'^3');
+  s = s.replace(/([xy])\^(-?\d+)/gi, '$1**$2');
+  s = s.replace(/\^/g,'');
+  s = s.replace(/([xy])(?=\d)/gi, '$1**');
+  s = s.replace(/\)(?=\d)/g,')');
+  s = s.replace(/(\d)(x|\()/g,'$1*$2');
+  s = s.replace(/(x|\))(\()/g,'$1*$2');
+// Поддержка символа π и градусов
+  s = s.replace(/π/g,'pi');       // чтобы можно было писать π или pi
+  s = s.replace(/°/g,'*π/180');   // 30° → 30*π/180 (тригонометрия в градусах)
+  return s;
+}
+function safeEval(expr, vars){
+  vars = vars || {};
+  var s = normalize(expr);
+
+  // Разрешённые имена: sqrt, abs, sin, cos, tan, tg, ctg, lg, pi, e
+  var probe = s.replace(/\b(sqrt|abs|sin|cos|tan|tg|ctg|lg|pi|e)\b/gi,'');
+  if(/[^0-9a-zA-Z+\-*/().]/.test(probe)) throw new Error('Неразрешённые символы.');
+
+  // Привязываем функции к Math
+  s = s.replace(/sqrt\s*\(/g,'Math.sqrt(');
+  s = s.replace(/abs\s*\(/g,'Math.abs(');
+  s = s.replace(/\bsin\s*\(/g,'Math.sin(');
+  s = s.replace(/\bcos\s*\(/g,'Math.cos(');
+  s = s.replace(/\btan\s*\(/g,'Math.tan(');
+  s = s.replace(/\btg\s*\(/g,'Math.tan(');
+
+  // lg(x) = log10(x)
+  if (typeof Math.log10 !== 'function'){
+    Math.log10 = function(x){ return Math.log(x)/Math.LN10; };
+  }
+  s = s.replace(/\blg\s*\(/g,'Math.log10(');
+
+  // Константы π и e
+  s = s.replace(/\bpi\b/gi,'Math.PI');
+  s = s.replace(/\be\b/gi,'Math.E');
+
+  var keys = [], vals = [];
+
+  // Дополнительная функция ctg(x) = 1/tan(x)
+  keys.push('ctg'); 
+  vals.push(function(x){ return 1/Math.tan(x); });
+
+  // Пользовательские переменные (x, y, Math и т.д.)
+  for(var k in vars){
+    if(Object.prototype.hasOwnProperty.call(vars,k)){
+      keys.push(k);
+      vals.push(vars[k]);
+    }
+  }
+
+  // Тело функции
+  keys.push('return ('+s+');');
+  var fn = Function.apply(null, keys);
+  return fn.apply(null, vals);
+}
+function evalLeft(expr,x){ return safeEval(expr, {x:x, Math:Math}); }
+
+/* ============ Поиск корней 1D ============ */
+function bisectRoot(f,a,b,tol){
+  var fa = f(a), fb = f(b);
+  if(!isFinite(fa) || !isFinite(fb)) return null;
+  if(fa===0) return a; if(fb===0) return b;
+  if(fa*fb>0) return null;
+  for(var i=0;i<120;i++){
+    var m=(a+b)/2, fm=f(m);
+    if(!isFinite(fm)){ m = m + (b-a)*1e-6; fm = f(m); }
+    if(Math.abs(fm) < tol) return m;
+    if(fa*fm <= 0){ b = m; fb = fm; } else { a = m; fa = fm; }
+    if(Math.abs(b-a) < tol) return (a+b)/2;
+  }
+  return (a+b)/2;
+}
+function numericDerivative(f,x){ var h = Math.max(1e-12, Math.abs(x)*1e-12); return (f(x+h)-f(x-h))/(2*h); }
+function newtonPolish(f,x0){
+  var x = x0;
+  for(var i=0;i<8;i++){
+    var fx = f(x), d = numericDerivative(f,x);
+    if(!isFinite(fx) || !isFinite(d) || Math.abs(d) < 1e-12) break;
+    var x1 = x - fx/d; if(!isFinite(x1)) break;
+    if(Math.abs(x1-x) < 1e-12) return x1;
+    x = x1;
+  }
+  return x;
+}
+function uniqueSorted(arr, eps){
+  eps = eps || 1e-6;
+  var a = arr.slice().filter(function(v){ return isFinite(v); }).sort(function(A,B){return A-B;});
+  var out = [];
+  for(var i=0;i<a.length;i++){ var v=a[i]; if(!out.length || Math.abs(v - out[out.length-1]) > eps) out.push(v); }
+  return out;
+}
+function analyzeCriticals(expr, deg){
+  const f = (x)=>{ try{ return evalLeft(expr, x); } catch(_){ return NaN; } };
+  let L = 1;
+  const brackets = [];
+  const holes = [];
+  const stepsBase = Math.min(4000, 1000 + Math.max(0, deg-5)*100);
+  function scan(minX, maxX, steps){
+    const dx = (maxX - minX) / steps;
+    let px = minX, py = f(px), pfin = isFinite(py);
+    for(let i=1;i<=steps;i++){
+      const x = minX + i*dx, y = f(x), fin = isFinite(y);
+      if(pfin && fin){
+        if(y === 0) brackets.push([x,x]);
+        else if(py === 0) brackets.push([px,px]);
+        else if(py*y < 0) brackets.push([px, x]);
+      } else if(pfin !== fin){
+        holes.push(pfin ? x : px);
+      }
+      px = x; py = y; pfin = fin;
+    }
+  }
+  for(let tries=0; tries<6; tries++){
+    scan(-L, L, stepsBase);
+    L *= 4;
+  }
+  const roots = [];
+  for(const [a0,b0] of brackets){
+    const a = Math.min(a0,b0), b = Math.max(a0,b0);
+    const r = bisectRoot(f, a, b, 1e-10);
+    if(r === null) continue;
+    const rp = newtonPolish(f, r);
+    if(isFinite(rp) && Math.abs(f(rp)) < 1e-6) roots.push(rp);
+  }
+  return {
+    f,
+    roots: uniqueSorted(roots, 1e-7),
+    holes: uniqueSorted(holes, 1e-6),
+    rangeL: L/4
+  };
+}
+
+/* ===== Числовые подписи ===== */
+function prettyNum(x){
+  if (Math.abs(x) < 1e-12) return '0';
+  const s = (Math.round(x*1e9)/1e9).toString();
+  return s;
+}
+function labelForRoot(x){ return prettyNum(x); }
+
+/* ============ Интервалы ============ */
+function joinIntervals(intervals){
+  if(!intervals.length) return [];
+  intervals = intervals.slice().sort(function(A,B){ return A.a===B.a ? (A.b-B.b) : (A.a-B.a); });
+  var res = [], cur = intervals[0];
+  for(var i=1;i<intervals.length;i++){
+    var t = intervals[i];
+    var touch = t.a === cur.b;
+    var canMerge = (t.a < cur.b) || (touch && (cur.bType === ']' || t.aType === '['));
+    if(canMerge){
+      if(t.b > cur.b || (t.b === cur.b && t.bType === ']')){ cur.b = t.b; cur.bType = t.bType; }
+      if(t.a < cur.a || (t.a === cur.a && t.aType === '[')){ cur.a = t.a; cur.aType = t.aType; }
+    } else {
+      res.push(cur); cur = t;
+    }
+  }
+  res.push(cur); return res;
+}
+function fmtNum(v){
+  if(v === Infinity) return '+∞';
+  if(v === -Infinity) return '−∞';
+  var x = Math.abs(v) < 1e-12 ? 0 : v;
+  return (Math.round(x*1e9)/1e9).toString();
+}
+function intervalToStr(iv){ return iv.aType + fmtNum(iv.a) + '; ' + fmtNum(iv.b) + iv.bType; }
+
+/* ===== График (1D) ===== */
+function getPlotConfig(){
+  let xmin = parseFloat(byId('xmin').value), xmax = parseFloat(byId('xmax').value);
+  let ymin = parseFloat(byId('ymin').value), ymax = parseFloat(byId('ymax').value);
+  if (!isFinite(xmin)||!isFinite(xmax)||xmin>=xmax){ xmin=-10; xmax=10; }
+  if (!isFinite(ymin)||!isFinite(ymax)||ymin>=ymax){ ymin=-10; ymax=10; }
+  let w = Math.min(1000, Math.max(200, parseInt(byId('wpx').value||700,10)));
+  let h = Math.min(1000, Math.max(200, parseInt(byId('hpx').value||420,10)));
+  return { xmin,xmax,ymin,ymax,w,h };
+}
+function drawAxes(ctx, cfg, W, H){
+  // Оси пожирнее и контрастнее
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#355176';
+  if (cfg.ymin<0 && cfg.ymax>0){
+    const y0 = H - (0-cfg.ymin)/(cfg.ymax-cfg.ymin)*H;
+    ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(W,y0); ctx.stroke();
+  }
+  if (cfg.xmin<0 && cfg.xmax>0){
+    const x0 = (0-cfg.xmin)/(cfg.xmax-cfg.xmin)*W;
+    ctx.beginPath(); ctx.moveTo(x0,0); ctx.lineTo(x0,H); ctx.stroke();
+  }
+}
+function fxFactory(expr){
+  return function(x){
+    try{ return evalLeft(expr, x); }catch(_){ return NaN; }
+  }
+}
+
+/* ——— Подсветка решения неравенства (1D) ——— */
+function drawIneqOverlay(ctx, cfg, intervals, singles, relOp){
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const x2px = x => (x - cfg.xmin)/(cfg.xmax - cfg.xmin)*W;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(46, 204, 113, 0.18)';
+  (intervals||[]).forEach(iv=>{
+    let a = iv.a, b = iv.b;
+    if (!isFinite(a)) a = cfg.xmin;
+    if (!isFinite(b)) b = cfg.xmax;
+    if (b<=cfg.xmin || a>=cfg.xmax) return;
+    const X1 = x2px(Math.max(a, cfg.xmin));
+    const X2 = x2px(Math.min(b, cfg.xmax));
+    ctx.fillRect(X1, 0, Math.max(0, X2-X1), H);
+  });
+
+  let y0 = null;
+  if (cfg.ymin<0 && cfg.ymax>0){
+    y0 = H - (0-cfg.ymin)/(cfg.ymax-cfg.ymin)*H;
+  } else {
+    y0 = H * 0.5;
+  }
+
+  const drawTick = (xpx, included)=>{
+    const tickHalf = 10;
+    ctx.beginPath();
+    ctx.moveTo(xpx, y0 - tickHalf);
+    ctx.lineTo(xpx, y0 + tickHalf);
+    ctx.strokeStyle = included ? '#2ecc71' : '#f1c40f';
+    ctx.lineWidth = 2;
+    ctx.setLineDash(included ? [] : [4,3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(xpx, y0, 4.5, 0, Math.PI*2);
+    if (included){ ctx.fillStyle = '#2ecc71'; ctx.fill(); }
+    else { ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  };
+
+  (intervals||[]).forEach(iv=>{
+    if (isFinite(iv.a)){
+      const incA = (iv.aType === '[');
+      if (iv.a>=cfg.xmin && iv.a<=cfg.xmax) drawTick(x2px(iv.a), incA);
+    }
+    if (isFinite(iv.b)){
+      const incB = (iv.bType === ']');
+      if (iv.b>=cfg.xmin && iv.b<=cfg.xmax) drawTick(x2px(iv.b), incB);
+    }
+  });
+  (singles||[]).forEach(x=>{
+    if (x<cfg.xmin || x>cfg.xmax) return;
+    drawTick(x2px(x), true);
+  });
+  ctx.restore();
+}
+
+function drawPlot(expr, roots, sol){
+  const cnv = byId('plot'); if(!cnv) return;
+  const ctx = cnv.getContext('2d');
+  const cfg = getPlotConfig();
+  if (cnv.width !== cfg.w) cnv.width = cfg.w;
+  if (cnv.height !== cfg.h) cnv.height = cfg.h;
+  const W = cnv.width, H = cnv.height;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0,0,W,H);
+
+  const f = fxFactory(expr);
+
+  ctx.lineWidth = 1; ctx.strokeStyle = '#162336';
+  const gridStepX = Math.pow(10, Math.floor(Math.log10((cfg.xmax-cfg.xmin)/8)));
+  const gridStepY = Math.pow(10, Math.floor(Math.log10((cfg.ymax-cfg.ymin)/6)));
+  for (let x = Math.ceil(cfg.xmin/gridStepX)*gridStepX; x<=cfg.xmax; x+=gridStepX){
+    const xx = (x-cfg.xmin)/(cfg.xmax-cfg.xmin)*W;
+    ctx.beginPath(); ctx.moveTo(xx,0); ctx.lineTo(xx,H); ctx.stroke();
+  }
+  for (let y = Math.ceil(cfg.ymin/gridStepY)*gridStepY; y<=cfg.ymax; y+=gridStepY){
+    const yy = H - (y-cfg.ymin)/(cfg.ymax-cfg.ymin)*H;
+    ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
+  }
+
+  drawAxes(ctx, cfg, W, H);
+
+  ctx.lineWidth = 2; ctx.strokeStyle = '#3a63ff';
+  ctx.beginPath();
+  const N = Math.min(2000, Math.max(400, Math.floor(W*2)));
+  let penDown = false;
+  for (let i=0;i<=N;i++){
+    const x = cfg.xmin + (cfg.xmax-cfg.xmin)*i/N;
+    const y = f(x);
+    const X = (x-cfg.xmin)/(cfg.xmax-cfg.xmin)*W;
+    const Y = H - (y-cfg.ymin)/(cfg.ymax-cfg.ymin)*H;
+    if (isFinite(y)){
+      if (!penDown){ ctx.moveTo(X,Y); penDown = true; } else ctx.lineTo(X,Y);
+    } else {
+      if (penDown){ ctx.stroke(); ctx.beginPath(); penDown=false; }
+    }
+  }
+  ctx.stroke();
+
+  if (sol){ drawIneqOverlay(ctx, cfg, sol.merged, sol.singles, sol.relOp); }
+
+  ctx.fillStyle = '#ff6b6b';
+  ctx.strokeStyle = '#ff6b6b';
+  ctx.lineWidth = 1.5;
+  ctx.font = '12px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
+  ctx.textBaseline = 'bottom';
+  const x2px = x => (x - cfg.xmin)/(cfg.xmax - cfg.xmin)*W;
+  const y2px = y => H - (y - cfg.ymin)/(cfg.ymax - cfg.ymin)*H;
+
+  for (const r of roots||[]){
+    if (r<cfg.xmin || r>cfg.xmax) continue;
+    const xr = x2px(r);
+    const yr = f(r);
+    if (!isFinite(yr) || yr<cfg.ymin || yr>cfg.ymax) continue;
+    const Yr = y2px(yr);
+    ctx.beginPath(); ctx.arc(xr, Yr, 3, 0, Math.PI*2); ctx.fill();
+    const label = labelForRoot(r);
+    ctx.fillStyle = '#e9eef6';
+    ctx.fillText(label, xr+6, Yr-6);
+    ctx.fillStyle = '#ff6b6b';
+  }
+}
+
+/* ============ Разбор отношения ============ */
+function parseRelation(raw){
+  var s = (raw||'').toString();
+  var m = s.match(/(<=|>=|=|<|>)/);
+  if(!m) return { left: s, op: '=', right: '0' };
+  var op = m[1], i = m.index;
+  return { left: s.slice(0,i), op: op, right: s.slice(i+op.length) };
+}
+
+/* ============ Состояние ============ */
+var eqText = '', leftExpr = '', degSel = 2, trueRoots = [], relOp = '=', solutionIntervals = null;
+
+var mode = 'auto';
+var calcResult = null;
+var calcExprRaw = '';
+var calcExprNorm = '';
+var NUM_TOL = 1e-9;
+
+// Система (x,y)
+var systemSolutions = [];
+var sysEq1Raw = '', sysEq2Raw = '';
+var SYS_TOL = 1e-6;     // *** расширил радиус дедупликации ***
+var NEWTON_TOL = 1e-12;
+var ZERO_SNAP = 1e-6;   // *** прищёлкивание координат к нулю ***
+
+// Неравенства в системе
+var sysOp1 = '=', sysOp2 = '=';
+var sysF1str = '', sysF2str = '';
+var sysHasIneq = false;
+// Опросник «есть ли решения» (для режима system)
+var sysQuestionState = null;      // 'yes' | 'no' | null
+var sysFeasibleComputed = null;   // кеш результата проверки существования области
+
+// Упрощение
+var simplifyOriginal = '';
+var simplifyExpected = '';
+var simplifyRestrictions = [];
+var simplifySteps = '';
+
+
+/* ===== Система ===== */
+function findAxisZeros(Fstr, axis, cfg){
+  const f = (axis === 'x')
+    ? (t)=>{ try{ return eval2D(Fstr, t, 0); }catch(_){ return NaN; } }
+    : (t)=>{ try{ return eval2D(Fstr, 0, t); }catch(_){ return NaN; } };
+  const A = (axis === 'x') ? cfg.xmin : cfg.ymin;
+  const B = (axis === 'x') ? cfg.xmax : cfg.ymax;
+  const N = 1000;
+  let roots = [];
+  let t0 = A, v0 = f(t0);
+  for (let i=1;i<=N;i++){
+    const t1 = A + (B-A)*i/N, v1 = f(t1);
+    if (isFinite(v0) && isFinite(v1)){
+      if (v1 === 0) roots.push(t1);
+      else if (v0 === 0) roots.push(t0);
+      else if (v0 * v1 < 0){
+        const r = bisectRoot(f, t0, t1, 1e-12);
+        if (r !== null && isFinite(r)) roots.push(newtonPolish(f, r));
+      }
+    }
+    t0 = t1; v0 = v1;
+  }
+  return uniqueSorted(roots, 1e-6);
+}
+function eval2D(expr, x, y){ return safeEval(expr, {x:x, y:y, Math:Math}); }
+function makeF(lhsMinusRhs){ return function(x,y){ try{ return eval2D(lhsMinusRhs, x, y); }catch(_){ return NaN; } }; }
+function numericJacobian(f1,f2,x,y){
+  // Шаг — относительный к масштабу точки
+  const hx = Math.max(1e-8, Math.abs(x)*1e-6);
+  const hy = Math.max(1e-8, Math.abs(y)*1e-6);
+
+  function safe(f, X, Y){ const v = f(X,Y); return (isFinite(v)? v : NaN); }
+
+  const f1_xph = safe(f1, x+hx, y), f1_xmh = safe(f1, x-hx, y);
+  const f1_yph = safe(f1, x, y+hy), f1_ymh = safe(f1, x, y-hy);
+  const f2_xph = safe(f2, x+hx, y), f2_xmh = safe(f2, x-hx, y);
+  const f2_yph = safe(f2, x, y+hy), f2_ymh = safe(f2, x, y-hy);
+
+  const f1x = (f1_xph - f1_xmh) / (2*hx);
+  const f1y = (f1_yph - f1_ymh) / (2*hy);
+  const f2x = (f2_xph - f2_xmh) / (2*hx);
+  const f2y = (f2_yph - f2_ymh) / (2*hy);
+
+  return {
+    f1x: isFinite(f1x)? f1x : 0,
+    f1y: isFinite(f1y)? f1y : 0,
+    f2x: isFinite(f2x)? f2x : 0,
+    f2y: isFinite(f2y)? f2y : 0
+  };
+}
+function solve2x2(a,b,c,d, u,v){
+  var det = a*d - b*c;
+  if (Math.abs(det) < 1e-18) return null;
+  var dx = ( u*d - b*v)/det;
+  var dy = (-u*c + a*v)/det;
+  return {dx,dy};
+}
+function newton2D(f1,f2, x0,y0, maxIt, tol){
+  let x = x0, y = y0;
+  const MAX_IT = maxIt || 60;
+  const TOL = tol || 1e-12;
+
+  function F(x,y){ const a=f1(x,y), b=f2(x,y); return {a,b, n: Math.hypot(a,b)}; }
+
+  let cur = F(x,y);
+  if(!isFinite(cur.a) || !isFinite(cur.b)) return null;
+  if(cur.n <= TOL) return {x,y};
+
+  for(let it=0; it<MAX_IT; it++){
+    const J = numericJacobian(f1,f2,x,y);
+    const det = J.f1x*J.f2y - J.f1y*J.f2x;
+    if(Math.abs(det) < 1e-18) return null;
+
+    let dx = (-cur.a*J.f2y + cur.b*J.f1y) / det;
+    let dy = ( cur.a*J.f2x - cur.b*J.f1x) / det;
+    if(!isFinite(dx) || !isFinite(dy)) return null;
+
+    // Линейный поиск (бэктрекинг)
+    let alpha = 1.0;
+    const c = 1e-4;
+    const base = cur.n;
+    let accepted = false;
+
+    for(let bt=0; bt<18; bt++){
+      const xn = x + alpha*dx;
+      const yn = y + alpha*dy;
+      const nxt = F(xn,yn);
+      if(!isFinite(nxt.a) || !isFinite(nxt.b)){ alpha *= 0.5; continue; }
+      if(nxt.n <= (1 - c*alpha)*base){ x=xn; y=yn; cur=nxt; accepted=true; break; }
+      alpha *= 0.5;
+    }
+    if(!accepted){
+      const xn = x + 1e-3*dx;
+      const yn = y + 1e-3*dy;
+      const nxt = F(xn,yn);
+      if(!isFinite(nxt.a) || !isFinite(nxt.b)) return null;
+      x=xn; y=yn; cur=nxt;
+    }
+
+    if(cur.n <= TOL){
+      if(Math.abs(x) < 1e-9) x = 0;
+      if(Math.abs(y) < 1e-9) y = 0;
+      return {x,y};
+    }
+  }
+  return (cur.n<=1e-8 && isFinite(x) && isFinite(y)) ? {x,y} : null;
+}
+function uniquePoints(pts, tol){
+  tol = tol || SYS_TOL;
+  var out=[];
+  pts.forEach(p=>{
+    if(!isFinite(p.x)||!isFinite(p.y)) return;
+    var found=false;
+    for(var q of out){
+      if (Math.hypot(p.x-q.x,p.y-q.y) <= tol){ found=true; break; }
+    }
+    if(!found) out.push(p);
+  });
+  out.sort((A,B)=> A.x===B.x ? (A.y-B.y) : (A.x-B.x));
+  return out;
+}
+function solveSystemInBox(f1,f2, xmin,xmax,ymin,ymax){
+  // 1) Поиск ячеек, где оба уравнения меняют знак — даёт хорошие сиды
+  const NX = 18, NY = 18;            // можно увеличить до 24×24, если надо плотнее
+  const dx = (xmax - xmin) / NX;
+  const dy = (ymax - ymin) / NY;
+
+  const seeds = [];
+  function valSafe(f,x,y){ const v=f(x,y); return isFinite(v)? v : NaN; }
+
+  for (let i=0; i<NX; i++){
+    for (let j=0; j<NY; j++){
+      const xA = xmin + i*dx,     xB = xmin + (i+1)*dx;
+      const yA = ymin + j*dy,     yB = ymin + (j+1)*dy;
+
+      const xs = [xA, xB, xA, xB];
+      const ys = [yA, yA, yB, yB];
+
+      let f1vals=[], f2vals=[];
+      for(let k=0;k<4;k++){
+        f1vals.push(valSafe(f1, xs[k], ys[k]));
+        f2vals.push(valSafe(f2, xs[k], ys[k]));
+      }
+
+      function signChange(arr){
+        for(let u=0; u<4; u++){
+          for(let v=u+1; v<4; v++){
+            if(isFinite(arr[u]) && isFinite(arr[v]) && arr[u]*arr[v] < 0) return true;
+          }
+        }
+        return false;
+      }
+
+      if (signChange(f1vals) && signChange(f2vals)){
+        seeds.push({x:(xA+xB)/2, y:(yA+yB)/2});
+      } else {
+        // запасные сиды: середины рёбер, если одно из уравнений почти ноль
+        const edges = [
+          {x:(xA+xB)/2, y:yA}, {x:(xA+xB)/2, y:yB},
+          {x:xA, y:(yA+yB)/2}, {x:xB, y:(yA+yB)/2}
+        ];
+        for(const e of edges){
+          const v1 = valSafe(f1, e.x, e.y);
+          const v2 = valSafe(f2, e.x, e.y);
+          if(isFinite(v1) && isFinite(v2) && (Math.abs(v1) < 1e-2 || Math.abs(v2) < 1e-2)){
+            seeds.push({x:e.x, y:e.y});
+          }
+        }
+      }
+    }
+  }
+
+  // 2) Прогон демпфированного Ньютона от каждого сида
+  const sols = [];
+  for (const s of seeds){
+    const r = newton2D(f1,f2, s.x,s.y, 60, NEWTON_TOL);
+    if (!r || !isFinite(r.x) || !isFinite(r.y)) continue;
+
+    const F1 = f1(r.x,r.y), F2 = f2(r.x,r.y);
+    if (!isFinite(F1) || !isFinite(F2)) continue;
+    if (Math.hypot(F1,F2) > 1e-10) continue;
+
+    if (r.x<xmin-1e-3 || r.x>xmax+1e-3 || r.y<ymin-1e-3 || r.y>ymax+1e-3) continue;
+
+    const rx = (Math.abs(r.x) < ZERO_SNAP) ? 0 : r.x;
+    const ry = (Math.abs(r.y) < ZERO_SNAP) ? 0 : r.y;
+    sols.push({x:rx, y:ry});
+  }
+
+  return uniquePoints(sols, SYS_TOL);
+}
+
+/* ===== 2D рисование ===== */
+function parseRel2D(eqRaw){
+  var rel = parseRelation(eqRaw);
+  var L = normalize(rel.left), R = normalize(rel.right);
+  var F = '('+L+')-('+R+')';
+  return { F: F, op: rel.op || '=' };
+}
+function satRel(op, v, eps){
+  eps = eps || 1e-10;          // было 1e-12
+  if (op === '=')  return Math.abs(v) <= 5e-9; // было 1e-8
+  if (op === '<')  return v < -eps;
+  if (op === '<=') return v <= eps;
+  if (op === '>')  return v > eps;
+  if (op === '>=') return v >= -eps;
+  return false;
+}
+// === circle helpers (fixed) ===
+function maybeRadius(Fstr){
+  // ждём вид: (x*2 + y*2) - R2   (без пробелов)
+  const s = Fstr.replace(/\s+/g,'');
+  const m = s.match(/^\(?x\\*2\+y\\*2\)?-([0-9.eE+\-]+)$/i);
+  if(!m) return null;
+  const R2 = parseFloat(m[1]);
+  return (isFinite(R2) && R2>=0) ? Math.sqrt(R2) : null;
+}
+function drawCircle(ctx, cx, cy, R, x2px, y2px){
+  const N = 1024;
+  ctx.beginPath();
+  for(let i=0;i<=N;i++){
+    const t = 2*Math.PI*i/N;
+    const x = cx + R*Math.cos(t);
+    const y = cy + R*Math.sin(t);
+    const X = x2px(x), Y = y2px(y);
+    if(i===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y);
+  }
+  ctx.stroke();
+}
+// === circle helpers end ===
+// Универсальная изолиния f(x,y)=0 (маршинг-сквэрс) + авто-окружность
+function drawZeroLevel(ctx, Fstr, color, cfg, x2px, y2px){
+  // быстрый путь: окружность
+  const R = maybeRadius(Fstr);
+  if (R !== null){
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+    drawCircle(ctx, 0, 0, R, x2px, y2px);
+    ctx.restore();
+    return;
+  }
+
+  // общий случай: маршинг-сквэрс
+  const f = (x,y)=>{ try{ return eval2D(Fstr,x,y); }catch(_){ return NaN; } };
+
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const NX = Math.max(40, Math.floor((W)/12));   // плотнее -> точнее
+  const NY = Math.max(40, Math.floor((H)/12));
+  const dx = (cfg.xmax - cfg.xmin) / NX;
+  const dy = (cfg.ymax - cfg.ymin) / NY;
+
+  function sgn(v){ return (v>0)-(v<0); }
+  function lerp(a,b,t){ return a + (b-a)*t; }
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.0;
+
+  for (let i=0;i<NX;i++){
+    for (let j=0;j<NY;j++){
+      const xA = cfg.xmin + i*dx,     xB = xA + dx;
+      const yA = cfg.ymin + j*dy,     yB = yA + dy;
+
+      const v00 = f(xA,yA), v10 = f(xB,yA), v01 = f(xA,yB), v11 = f(xB,yB);
+      if (!isFinite(v00)||!isFinite(v10)||!isFinite(v01)||!isFinite(v11)) continue;
+
+      const m =
+        (v00>0?8:0) | (v10>0?4:0) | (v11>0?2:0) | (v01>0?1:0);
+
+      if (m===0 || m===15) continue; // нет пересечений
+
+      // точки пересечения на рёбрах (линейная интерполяция)
+      const edges = {};
+      if (sgn(v00) !== sgn(v10)) { // нижнее ребро
+        const t = v10 - v00 === 0 ? 0.5 : (0 - v00)/(v10 - v00);
+        edges.b = {x: lerp(xA,xB,t), y: yA};
+      }
+      if (sgn(v10) !== sgn(v11)) { // правое ребро
+        const t = v11 - v10 === 0 ? 0.5 : (0 - v10)/(v11 - v10);
+        edges.r = {x: xB, y: lerp(yA,yB,t)};
+      }
+      if (sgn(v01) !== sgn(v11)) { // верхнее ребро
+        const t = v11 - v01 === 0 ? 0.5 : (0 - v01)/(v11 - v01);
+        edges.t = {x: lerp(xA,xB,t), y: yB};
+      }
+      if (sgn(v00) !== sgn(v01)) { // левое ребро
+        const t = v01 - v00 === 0 ? 0.5 : (0 - v00)/(v01 - v00);
+        edges.l = {x: xA, y: lerp(yA,yB,t)};
+      }
+
+      // типовые случаи (сводка MC)
+      const pairs = {
+        1:  ['l','t'],  14: ['l','t'],
+        2:  ['t','r'],  13: ['t','r'],
+        3:  ['l','r'],  12: ['l','r'],
+        4:  ['b','r'],  11: ['b','r'],
+        5:  ['l','b','t','r'], // двусвязный ( saddles )
+        6:  ['b','t'],  9:  ['b','t'],
+        7:  ['l','b'],  8:  ['l','b'],
+        10: ['b','r','l','t'] // двусвязный
+      }[m];
+
+      if (!pairs) continue;
+
+      ctx.beginPath();
+      for (let k=0;k<pairs.length;k+=2){
+        const P = edges[pairs[k]];
+        const Q = edges[pairs[k+1]];
+        if (!P || !Q) continue;
+        const X1 = x2px(P.x), Y1 = y2px(P.y);
+        const X2 = x2px(Q.x), Y2 = y2px(Q.y);
+        ctx.moveTo(X1,Y1); ctx.lineTo(X2,Y2);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawSystemPlot(F1str, op1, F2str, op2){
+  const cnv = byId('plot'); if(!cnv) return;
+  const ctx = cnv.getContext('2d');
+  const cfg = getPlotConfig();
+  if (cnv.width !== cfg.w) cnv.width = cfg.w;
+  if (cnv.height !== cfg.h) cnv.height = cfg.h;
+  const W = cnv.width, H = cnv.height;
+
+  const f1 = (x,y)=>{ try{ return eval2D(F1str,x,y); }catch(_){ return NaN; } };
+  const f2 = (x,y)=>{ try{ return eval2D(F2str,x,y); }catch(_){ return NaN; } };
+
+  // фон + сетка
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0,0,W,H);
+  ctx.lineWidth = 1; ctx.strokeStyle = '#162336';
+  const stepX = Math.pow(10, Math.floor(Math.log10((cfg.xmax-cfg.xmin)/8)));
+  const stepY = Math.pow(10, Math.floor(Math.log10((cfg.ymax-cfg.ymin)/6)));
+  for (let x = Math.ceil(cfg.xmin/stepX)*stepX; x<=cfg.xmax; x+=stepX){
+    const xx = (x-cfg.xmin)/(cfg.xmax-cfg.xmin)*W; ctx.beginPath(); ctx.moveTo(xx,0); ctx.lineTo(xx,H); ctx.stroke();
+  }
+  for (let y = Math.ceil(cfg.ymin/stepY)*stepY; y<=cfg.ymax; y+=stepY){
+    const yy = H - (y-cfg.ymin)/(cfg.ymax-cfg.ymin)*H; ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
+  }
+
+  // оси
+  ctx.lineWidth = 3; ctx.strokeStyle = '#355176';
+  let x0=null, y0=null, haveOX=false, haveOY=false;
+  if (cfg.ymin<0 && cfg.ymax>0){ y0 = H - (0-cfg.ymin)/(cfg.ymax-cfg.ymin)*H; haveOX=true; ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(W,y0); ctx.stroke(); }
+  if (cfg.xmin<0 && cfg.xmax>0){ x0 = (0-cfg.xmin)/(cfg.xmax-cfg.xmin)*W; haveOY=true; ctx.beginPath(); ctx.moveTo(x0,0); ctx.lineTo(x0,H); ctx.stroke(); }
+
+  const x2px = x => (x - cfg.xmin)/(cfg.xmax - cfg.xmin)*W;
+  const y2px = y => H - (y - cfg.ymin)/(cfg.ymax - cfg.ymin)*H;
+  const xOf  = px => cfg.xmin + (cfg.xmax-cfg.xmin)*px/W;
+  const yOf  = py => cfg.ymin + (cfg.ymax-cfg.ymin)*(H-py)/H;
+
+  // --- заливки: 1-я область (жёлтая), 2-я область (синяя) ---
+  const cell = Math.max(1, Math.floor(Math.min(W,H)/260));
+  ctx.save();
+  ctx.fillStyle='rgba(241,196,15,0.14)';
+  for (let py=0; py<H; py+=cell){
+    for (let px=0; px<W; px+=cell){
+      const x = xOf(px+cell*0.5), y = yOf(py+cell*0.5);
+      const v1 = f1(x,y);
+      if (isFinite(v1) && satRel(op1,v1)) ctx.fillRect(px,py,cell,cell);
+    }
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle='rgba(58,99,255,0.14)';
+  for (let py=0; py<H; py+=cell){
+    for (let px=0; px<W; px+=cell){
+      const x = xOf(px+cell*0.5), y = yOf(py+cell*0.5);
+      const v2 = f2(x,y);
+      if (isFinite(v2) && satRel(op2,v2)) ctx.fillRect(px,py,cell,cell);
+    }
+  }
+  ctx.restore();
+
+  // --- яркая РОЗОВАЯ штриховка пересечения ---
+  (function(){
+    const tile = document.createElement('canvas'); tile.width=40; tile.height=40;
+    const pc = tile.getContext('2d');
+
+    // розовый фон тайла
+    const grad = pc.createLinearGradient(0,0,40,40);
+    grad.addColorStop(0,'rgba(255,105,180,0.55)');
+    grad.addColorStop(1,'rgba(255,182,193,0.55)');
+    pc.fillStyle = grad; pc.fillRect(0,0,40,40);
+
+    // диагонали
+    pc.strokeStyle = 'rgba(255,90,160,0.9)';
+    pc.lineWidth = 1.4;
+    pc.beginPath();
+    pc.moveTo(-10,10); pc.lineTo(50,70);
+    pc.moveTo(-10,-10); pc.lineTo(50,50);
+    pc.moveTo(10,-10);  pc.lineTo(70,50);
+    pc.stroke();
+
+    const pattern = ctx.createPattern(tile,'repeat');
+    ctx.save();
+    ctx.globalAlpha = 1.0;       // чтобы розовый был заметным
+    ctx.fillStyle = pattern;
+
+    for (let py=0; py<H; py+=cell){
+      for (let px=0; px<W; px+=cell){
+        const x = xOf(px+cell*0.5), y = yOf(py+cell*0.5);
+        const v1 = f1(x,y), v2 = f2(x,y);
+        if (isFinite(v1)&&isFinite(v2) && satRel(op1,v1) && satRel(op2,v2)){
+          ctx.fillRect(px,py,cell,cell);
+        }
+      }
+    }
+    ctx.restore();
+  })();
+
+  // --- контуры нулевого уровня для КАЖДОГО уравнения ---
+  drawZeroLevel(ctx, F1str, '#f1c40f', cfg, x2px, y2px); // 1-е (жёлтый контур)
+  drawZeroLevel(ctx, F2str, '#3a63ff', cfg, x2px, y2px); // 2-е (синий контур)
+  ctx.stroke();
+}  // ← это ЗАКРЫВАЕТ drawSystemPlot, лишнюю скобку после этого УДАЛИ
+
+/* ===== обработчики мини-опросника для режима system с неравенствами ===== */
+(function(){
+  var yes = byId('pollYes'), no = byId('pollNo'), enter = byId('btnEnterSolution');
+  if (yes) yes.addEventListener('click', function(){
+    sysQuestionState = 'yes';
+    yes.classList.add('accent'); no.classList.remove('accent','warn');
+    enter.style.display = '';
+  });
+  if (no) no.addEventListener('click', function(){
+    sysQuestionState = 'no';
+    no.classList.add('warn'); yes.classList.remove('accent','warn');
+    enter.style.display = 'none';
+  });
+  if (enter) enter.addEventListener('click', function(){
+    byId('ans').style.display = '';
+    byId('kbdAns').style.display = '';
+    byId('btnCheck').style.display = '';  // пользователь сможет нажать «Проверить»
+  });
+})();
+/* ============ Парс ответа пользователя (интервалы) ============ */
+function parseNumOrInf(s){
+  s = (s||'').trim().toLowerCase().replace(/−/g,'-');
+  if (s === '+∞' || s === '∞' || s === '+inf' || s === 'inf') return Infinity;
+  if (s === '-∞' || s === '-inf') return -Infinity;
+
+  // Разрешаем sqrt, abs, sin, cos, tan, tg, ctg, lg, pi, e
+  var probe = s.replace(/\b(sqrt|abs|sin|cos|tan|tg|ctg|lg|pi|e)\b/gi,'');
+  if (/[a-zA-Z]/.test(probe)) throw new Error('В числах интервала не должно быть переменных.');
+
+  var v = safeEval(s, {Math:Math});
+  return v;
+}
+function parseUserIntervals(input){
+  var text = (input||'').trim();
+  text = text.replace(/U/gi,'∪');
+  var rx = /([\[\(])\s*([^;()\[\]]+)\s*;\s*([^()\[\]]+)\s*([\]\)])/g;
+  var m, out=[];
+  while ((m = rx.exec(text)) !== null){
+    var aType = m[1], bType = m[4];
+    var a = parseNumOrInf(m[2]);
+    var b = parseNumOrInf(m[3]);
+    if (a > b){ var t=a; a=b; b=t; var tt=aType; aType=bType; bType=tt; }
+    out.push({a:a, aType:aType, b:b, bType:bType});
+  }
+  return joinIntervals(out);
+}
+function setsIntervalsEqual(expected, user, tol){
+  tol = tol || 1e-8;
+  function inSet(x, arr){
+    for (var iv of arr){
+      var left = (iv.aType==='[') ? (x >= iv.a - tol) : (x > iv.a + tol);
+      var right= (iv.bType===']') ? (x <= iv.b + tol) : (x < iv.b - tol);
+      if (left && right) return true;
+    }
+    return false;
+  }
+  var pts = [];
+  expected.concat(user).forEach(iv=>{
+    if (isFinite(iv.a)) pts.push(iv.a);
+    if (isFinite(iv.b)) pts.push(iv.b);
+  });
+  pts = uniqueSorted(pts, 1e-9);
+  function genTests(){
+    var xs = [];
+    if (!pts.length){ xs.push(0); }
+    else {
+      for (var i=-1;i<pts.length;i++){
+        var L = (i<0)? -10 : pts[i];
+        var R = (i>=pts.length-1)? 10 : pts[i+1];
+        if (isFinite(L) && isFinite(R) && R>L){ xs.push((L+R)/2); }
+      }
+      pts.forEach(p=>{ xs.push(p, p+1e-6, p-1e-6); });
+    }
+    xs.push(-1e3, 1e3);
+    return xs;
+  }
+  var tests = genTests();
+  for (var x of tests){
+    if (inSet(x, expected) !== inSet(x, user)) return false;
+  }
+  return true;
+}
+
+/* ============ START ============ */
+function start(){
+  try{
+    flash('msg1','', '');
+    var eqRaw = byId('eq').value || '';
+
+    var modeSelEl = byId('mode');
+    if (modeSelEl) mode = modeSelEl.value || mode;
+// показать/скрыть поле второго уравнения
+var eq2wrap = byId('eq2wrap');
+if (eq2wrap){
+  if (mode === 'system') eq2wrap.style.display = '';
+  else eq2wrap.style.display = 'none';
+}
+
+    // Калькулятор
+    if (mode === 'calc') {
+      var expr = (eqRaw || '').trim();
+      if (/(<=|>=|=|<|>)/.test(expr)) { throw new Error('В режиме калькулятора нельзя использовать знаки сравнения.'); }
+      var norm = normalize(expr);
+      // Разрешаем стандартные функции и константы: sqrt, abs, sin, cos, tan, tg, ctg, lg, pi, e
+      if (/[a-zA-Z]/.test(norm)) {
+  var probe = norm
+    .replace(/sqrt/gi,'')
+    .replace(/abs/gi,'')
+    .replace(/sin/gi,'')
+    .replace(/cos/gi,'')
+    .replace(/tan/gi,'')
+    .replace(/ctg/gi,'') // сначала ctg, потом tg
+    .replace(/tg/gi,'')
+    .replace(/lg/gi,'')
+    .replace(/\bpi\b/gi,'')
+    .replace(/\be\b/gi,'');
+  if (/[a-zA-Z]/.test(probe)) {
+    throw new Error('В калькуляторе не должно быть переменных (x, y и т.п.).');
+  }
+}
+      var val = safeEval(norm, { Math: Math });
+      if (!isFinite(val)) throw new Error('Результат не является конечным числом.');
+
+      calcExprRaw = expr; calcExprNorm = norm; calcResult = val;
+
+      show('cardAnswer');
+      byId('btnExplain').style.display = '';
+      byId('answerTitle').textContent = 'Калькулятор — введите ваш ответ';
+      byId('ans').style.display = '';
+      byId('kbdAns').style.display = '';
+      byId('btnCheck').style.display = 'none';
+      byId('answerHint').innerHTML = 'Посчитайте выражение и введите число (можно дроби/корни).';
+      byId('ans').value = '';
+      byId('ans').placeholder = ''+(Math.round(val*1e9)/1e9);
+      byId('cardPlot').style.display = 'none';
+
+      solutionIntervals = null; trueRoots = []; relOp = '='; leftExpr = '';
+      flash('msg2','ok','Режим калькулятора активен.');
+      return;
+    }
+
+    // Упрощение
+    if (mode === 'simplify') {
+      var raw = (byId('eq').value || '').trim();
+      if (!raw) throw new Error('Введите выражение для упрощения.');
+
+      var simp = simplifyRaw(raw);
+      simplifyOriginal = raw;
+      simplifyExpected = simp.simplified;
+      simplifyRestrictions = simp.restrictions;
+      simplifySteps = simp.steps || '';
+
+      show('cardAnswer');
+      byId('btnExplain').style.display = '';
+      byId('answerTitle').textContent = 'Упрощение — введите эквивалентное выражение';
+      byId('ans').style.display = '';
+      byId('kbdAns').style.display = '';
+      byId('btnCheck').style.display = 'none';
+      byId('answerHint').innerHTML = 'Введите эквивалент (я проверю по значениям).';
+      byId('ans').value = '';
+      byId('ans').placeholder = simp.simplified;
+
+      solutionIntervals = null; trueRoots = []; relOp = '='; leftExpr = '';
+      systemSolutions = [];
+      byId('cardPlot').style.display = 'none';
+      flash('msg2','ok','Экранная клавиатура активна.');
+      return;
+    }
+
+    // Система
+    if (mode === 'system') {
+      var eq1raw = (byId('eq').value || '').trim();
+      var eq2raw = (byId('eq2') ? byId('eq2').value : '').trim();
+      if (!eq1raw || !eq2raw) throw new Error('Для системы введите оба уравнения/неравенства.');
+
+      var rel1 = parseRel2D(eq1raw);
+      var rel2 = parseRel2D(eq2raw);
+
+      sysOp1 = rel1.op; sysOp2 = rel2.op;
+      sysF1str = rel1.F; sysF2str = rel2.F;
+      sysEq1Raw = eq1raw; sysEq2Raw = eq2raw;
+      sysHasIneq = (sysOp1 !== '=') || (sysOp2 !== '=');
+
+      // проверка синтаксиса
+      eval2D(sysF1str, 0, 0); eval2D(sysF2str, 0, 0);
+
+      if (!sysHasIneq){
+        var f1 = makeF(sysF1str), f2 = makeF(sysF2str);
+        var cfg = getPlotConfig();
+        var sols = solveSystemInBox(f1,f2, cfg.xmin,cfg.xmax, cfg.ymin,cfg.ymax);
+        systemSolutions = sols;
+
+        show('cardAnswer');
+        byId('btnExplain').style.display = '';
+        byId('ans').style.display = '';
+        byId('kbdAns').style.display = '';
+        byId('btnCheck').style.display = 'none';
+        byId('answerTitle').textContent = 'Система (x,y) — введите решения';
+        if (sols.length){
+          byId('answerHint').innerHTML = 'Формат: пары через «;». Пример: <code>(1;2); (3.5;-1)</code>.';
+          byId('ans').placeholder = '(1;2); (3.5;-1)';
+          flash('msg2','ok','Найдено решений: '+sols.length+'.');
+        } else {
+          byId('answerHint').innerHTML = 'Если решений нет, введите: <b>нет решений</b>.';
+          byId('ans').placeholder = 'нет решений';
+          flash('msg2','warn','Решений в окне поиска не найдено.');
+        }
+
+        byId('cardPlot').style.display = '';
+        drawSystemPlot(sysF1str, sysOp1, sysF2str, sysOp2);
+
+        trueRoots=[]; solutionIntervals=null; relOp='='; leftExpr='';
+        return;
+      }
+
+      // есть неравенства — показываем опросник
+      systemSolutions = [];
+      sysQuestionState = null;
+      sysFeasibleComputed = null;
+
+      show('cardAnswer');
+      byId('btnExplain').style.display = '';
+
+      byId('answerTitle').textContent = 'Система (x,y) с неравенствами';
+      byId('answerHint').innerHTML = 'Ответьте: <b>есть ли решения?</b> Затем нажмите «Проверить».';
+      var quiz = byId('existQuiz'); if (quiz) quiz.style.display='';
+      byId('ans').style.display = 'none';
+      byId('kbdAns').style.display = 'none';
+      // Проверку включаем сразу — пользователь подтвердит «есть/нет»
+      byId('btnCheck').style.display = '';
+
+      byId('cardPlot').style.display = '';
+      drawSystemPlot(sysF1str, sysOp1, sysF2str, sysOp2);
+
+      trueRoots=[]; solutionIntervals=null; relOp='='; leftExpr='';
+      flash('msg2','ok','Выберите «Есть решения» или «Нет решений», затем «Проверить».');
+      return;
+    }
+
+    // Авто/одна переменная
+    var rel = parseRelation(eqRaw); relOp = rel.op;
+    var L = normalize(rel.left), R = normalize(rel.right);
+    var F = '('+L+')-('+R+')';
+    evalLeft(F, 0);
+
+    // грубая оценка степени
+    var sd = (function(){ try{ var g = normalize(F); var re = /x\\(-?\d+)/g; var deg=null, m; while((m=re.exec(g))!==null){ var k=Number(m[1]); if(isFinite(k)) deg=(deg===null?k:Math.max(deg,k)); } return deg; }catch(_){return null;} })() || 1;
+    var fd = (function(){
+      try{
+        var N = Math.max(1, Math.min(200, 50));
+        var fvals=[]; for(var i=0;i<=N+2;i++) fvals.push(evalLeft(F,i));
+        var diffs=[fvals];
+        for(var k=0;k<=N+1;k++){ var prev=diffs[diffs.length-1], cur=[]; for(var j=0;j<prev.length-1;j++) cur.push(prev[j+1]-prev[j]); diffs.push(cur); }
+        var tol=1e-8;
+        for(var d=0; d<=N; d++){ var row=diffs[d+1]; var maxAbs=0; for(var t=0;t<row.length;t++) maxAbs=Math.max(maxAbs, Math.abs(row[t])); if(maxAbs<tol) return d; }
+      }catch(_){}
+      return 1;
+    })();
+    var actualDeg = Math.max(sd||1, fd||1);
+    var sel = byId('degree').value;
+    var chosen = (sel === 'auto') ? null : parseInt(sel,10);
+    if(chosen !== null && chosen !== actualDeg) { flash('msg1','warn','Предупреждение: предполагаемая степень ~'+actualDeg+'. Выбрана: '+chosen); }
+    degSel = (chosen === null) ? actualDeg : chosen;
+
+    leftExpr = F; eqText = eqRaw;
+
+    var res = analyzeCriticals(leftExpr, degSel);
+    trueRoots = res.roots.slice();
+
+    if(relOp === '='){
+      show('cardAnswer');
+      byId('btnExplain').style.display = '';
+      byId('answerTitle').textContent = 'Режим уравнения — введите корни';
+      byId('ans').style.display = '';
+      byId('kbdAns').style.display = '';
+      byId('btnCheck').style.display = 'none';
+      byId('answerHint').innerHTML = 'Введите все действительные корни через «;».';
+      byId('ans').placeholder = (trueRoots.length ? trueRoots.map(fmtNum).join('; ') : 'нет решений');
+      flash('msg2','ok','Найдено корней: '+trueRoots.length+'.');
+      solutionIntervals = null;
+      byId('cardPlot').style.display = '';
+      drawPlot(leftExpr, trueRoots, null);
+      return;
+    }
+
+    // неравенство
+    var cuts = uniqueSorted(trueRoots.concat(res.holes), 1e-7);
+    var pts = [-Infinity].concat(cuts).concat([Infinity]);
+    function sat(v){
+      if(relOp === '<') return v < 0;
+      if(relOp === '<=') return v <= 0;
+      if(relOp === '>') return v > 0;
+      if(relOp === '>=') return v >= 0;
+      return false;
+    }
+
+    var intervals = [], singles = [];
+    for(var i=0;i<pts.length-1;i++){
+      var a = pts[i], b = pts[i+1];
+      var t;
+      if(a === -Infinity) t = (isFinite(b) ? b-1 : -res.rangeL);
+      else if(b === Infinity) t = (isFinite(a) ? a+1 : res.rangeL);
+      else t = (a + b) / 2;
+      for(var tries=0; tries<6 && !isFinite(res.f(t)); tries++){
+        t = (isFinite(a) && isFinite(b)) ? (0.6*a + 0.4*b) : (isFinite(a)? a+1 : b-1);
+      }
+      var val = res.f(t);
+      if(!isFinite(val)) continue;
+      if(sat(val)){
+        var aType='(', bType=')';
+        if((relOp==='<=') || (relOp==='>=')){
+          if(isFinite(a) && trueRoots.some(function(r){ return Math.abs(r-a) < 1e-7; })) aType='[';
+          if(isFinite(b) && trueRoots.some(function(r){ return Math.abs(r-b) < 1e-7; })) bType=']';
+        }
+        intervals.push({a:a, aType:aType, b:b, bType:bType});
+      }
+    }
+
+    if((relOp==='<=') || (relOp==='>=')){
+      for(var ri=0; ri<trueRoots.length; ri++){
+        var r = trueRoots[ri];
+        var covered=false;
+        for(var j=0;j<intervals.length;j++){
+          var iv = intervals[j];
+          if(r > iv.a && r < iv.b){ covered=true; break; }
+          if(r === iv.a && iv.aType==='['){ covered=true; break; }
+          if(r === iv.b && iv.bType===']'){ covered=true; break; }
+        }
+        if(!covered) singles.push(r);
+      }
+    }
+
+    var merged = joinIntervals(intervals);
+    var mergedWithSingles = merged.slice();
+    singles.forEach(function(r){ mergedWithSingles.push({a:r,aType:'[',b:r,bType:']'}); });
+    mergedWithSingles = joinIntervals(mergedWithSingles);
+
+    var parts = mergedWithSingles.map(function(iv){ return intervalToStr(iv); });
+    var answerText = parts.length ? parts.join(' ∪ ') : '∅';
+
+    show('cardAnswer');
+    byId('btnExplain').style.display = '';
+    byId('answerTitle').textContent = 'Неравенство — введите объединение промежутков';
+    byId('ans').style.display = '';
+    byId('kbdAns').style.display = '';
+    byId('btnCheck').style.display = 'none';
+    byId('ans').value = '';
+    byId('ans').placeholder = 'например: (-∞; 1] ∪ [2; +∞)';
+    byId('answerHint').innerHTML = 'Формат: <code>[a; b]</code>, <code>(a; b]</code>, <code>[a; b)</code>, <code>(a; b)</code> через <b>∪</b>.';
+    flash('msg2','ok','Введите ответ — я сверю множества точно.');
+
+    solutionIntervals = { text: answerText, merged: mergedWithSingles, singles: [], relOp: relOp };
+
+    byId('cardPlot').style.display = '';
+    drawPlot(leftExpr, trueRoots, { merged: merged, singles: singles, relOp: relOp });
+
+  }catch(e){
+    console.error(e);
+    flash('msg1','bad','Ошибка: '+(e && e.message ? e.message : e));
+  }
+}
+
+/* ============ Упрощение (минимум) ============ */
+function simplifyRaw(exprRaw){
+  var s = (exprRaw||'').replace(/\s+/g,'');
+  var restrictions = [];
+  var mPow = s.match(/^\((.+)\)\^(\d+)\/\(\1\)$/);
+  if (mPow){
+    var E = mPow[1], k = parseInt(mPow[2],10);
+    restrictions.push('('+E+') ≠ 0');
+    if (k <= 1){ return { simplified: '1', restrictions: restrictions, steps: '(E)^1/(E) → 1' }; }
+    else if (k === 2){ return { simplified: '('+E+')', restrictions: restrictions, steps: '(E)^2/(E) → (E)' }; }
+    else { return { simplified: '('+E+')^'+(k-1), restrictions: restrictions, steps: '(E)^'+k+'/(E) → (E)^'+(k-1) }; }
+  }
+  var mEq = s.match(/^\((.+)\)\/\(\1\)$/);
+  if (mEq){
+    var E2 = mEq[1];
+    restrictions.push('('+E2+') ≠ 0');
+    return { simplified: '1', restrictions: restrictions, steps: '(E)/(E) → 1' };
+  }
+  return { simplified: exprRaw.trim(), restrictions: [], steps: 'Правила не применимы' };
+}
+function guessVars(expr){
+  var s = (expr||'').replace(/\s+/g,'');
+  var letters = s.match(/[a-zA-Z]/g) || [];
+  var set = {};
+  letters.forEach(ch => set[ch]=true);
+  return Object.keys(set).filter(c => c !== 'e');
+}
+function numericallyEquivalent(expr1, expr2, restrictions, trials){
+  trials = trials || 24;
+  var vars = guessVars(expr1 + expr2);
+  if (vars.length === 0){
+    try{
+      var v1 = safeEval(expr1, {Math:Math});
+      var v2 = safeEval(expr2, {Math:Math});
+      if (!isFinite(v1) && !isFinite(v2)) return true;
+      return isFinite(v1) && isFinite(v2) && Math.abs(v1-v2) <= 1e-9;
+    }catch(_){ return false; }
+  }
+  function violates(restr, env){
+    try{
+      var m = restr.match(/^\((.+)\)\s*≠\s*0$/);
+      var core = m ? m[1] : restr;
+      var val = safeEval(core, Object.assign({Math:Math}, env));
+      return Math.abs(val) <= 1e-10;
+    }catch(_){ return true; }
+  }
+  for (var t=0; t<trials; t++){
+    var env = {Math:Math};
+    for (var v of vars){
+      var rnd = (Math.random()*8 - 4);
+      if (Math.abs(rnd) < 0.25) rnd += (rnd>=0? 0.5 : -0.5);
+      env[v] = rnd;
+    }
+    if (restrictions && restrictions.some(r => violates(r, env))) { t--; continue; }
+    var v1,v2;
+    try{ v1 = safeEval(expr1, env); }catch(_){ return false; }
+    try{ v2 = safeEval(expr2, env); }catch(_){ return false; }
+    var f1 = isFinite(v1), f2 = isFinite(v2);
+    if (f1 !== f2) return false;
+    if (f1 && Math.abs(v1 - v2) > 1e-8) return false;
+  }
+  return true;
+}
+
+/* ============ Парсер ответа 1D/систем ============ */
+function parseUserRootsList(s){
+  if(!s) return [];
+  var parts = s.indexOf(';')>=0 ? s.split(';') : (s.indexOf(',')>=0 ? s.split(',') : s.split(/\s+/));
+  var out = [];
+  for(var i=0;i<parts.length;i++){
+    var p0 = parts[i], p = (p0||'').trim();
+    if(!p) continue;
+    try{ var v = safeEval(p, {Math:Math}); if(isFinite(v)) out.push(v); }catch(_){}
+  }
+  out.sort(function(A,B){return A-B;});
+  return out;
+}
+function setsEqualNumeric(A,B, tol){
+  tol = tol || 1e-6;
+  if(A.length !== B.length) return false;
+  for(var i=0;i<A.length;i++) if(Math.abs(A[i]-B[i])>tol) return false;
+  return true;
+}
+
+/* ============ Проверка ответа ============ */
+function checkFinal(){
+  try{
+    if (mode === 'calc') {
+      var s = (byId('ans').value || '').trim();
+      if (!s) { flash('msg2','bad','Введите ответ. Можно числом или выражением (1/3, sqrt(2)/2).'); return; }
+
+      var userVal;
+      try {
+        var normUser = normalize(s);
+        var probeUser = normUser.replace(/sqrt/gi,'').replace(/abs/gi,'');
+        if (/[a-zA-Z]/.test(probeUser)) throw new Error('В ответе не должно быть переменных.');
+        userVal = safeEval(normUser, { Math: Math });
+      } catch(e) {
+        flash('msg2','bad','Не удалось вычислить ваш ответ: '+(e && e.message ? e.message : e));
+        return;
+      }
+      if (!isFinite(userVal)) { flash('msg2','bad','Ваш ответ не является конечным числом.'); return; }
+
+      if (Math.abs(userVal - calcResult) <= NUM_TOL) {
+        flash('msg2','ok','✅ Верно!');
+        show('cardDone');
+        byId('doneInfo').textContent = 'Калькулятор: '+calcExprRaw+' = '+(Math.round(calcResult*1e12)/1e12);
+      } else {
+        var expected = Math.round(calcResult*1e12)/1e12;
+        flash('msg2','bad','❌ Неверно. Ожидается примерно: '+expected);
+      }
+      return;
+    }
+
+    if (mode === 'simplify') {
+      var s2 = (byId('ans').value || '').trim();
+      if (!s2){ flash('msg2','bad','Введите ваш вариант упрощённого выражения.'); return; }
+      var ok = numericallyEquivalent(simplifyOriginal, s2, simplifyRestrictions, 28);
+      if (ok){
+        flash('msg2','ok','✅ Эквивалентно исходному.');
+        show('cardDone');
+        var info = 'Исходное: '+simplifyOriginal+'  →  ваш вариант: '+s2;
+        if (simplifyRestrictions.length){ info += '  |  ОДЗ: '+simplifyRestrictions.join('; '); }
+        byId('doneInfo').textContent = info;
+      } else {
+        var hint = simplifyExpected;
+        flash('msg2','bad','❌ Не похоже на эквивалент. Подсказка: '+hint);
+      }
+      return;
+    }
+
+    if (mode === 'system') {
+      var userText = (byId('ans').value || '').trim();
+
+      // === Ветка: система с неравенствами ===
+      if (sysHasIneq){
+        // 1) Требуем выбор в опроснике
+        if (sysQuestionState !== 'yes' && sysQuestionState !== 'no'){
+          flash('msg2','warn','Сначала выберите: «Есть решения» или «Нет решений».'); 
+          return;
+        }
+
+        // 2) Фактическая проверка существования общей области (быстрая растровая проверка)
+        var cfg = getPlotConfig();
+        var step = Math.max(1, Math.floor(Math.min(cfg.w, cfg.h)/200));
+        var W = cfg.w, H = cfg.h;
+        // локальные функции без перегонов строк
+        function xOf(px){ return cfg.xmin + (cfg.xmax-cfg.xmin)*px/W; }
+        function yOf(py){ return cfg.ymin + (cfg.ymax-cfg.ymin)*(H-py)/H; }
+        var feasible = false;
+        try{
+          for (let py=0; py<H && !feasible; py+=step){
+            for (let px=0; px<W; px+=step){
+              const x = xOf(px+step*0.5), y = yOf(py+step*0.5);
+              var v1 = eval2D(sysF1str, x, y);
+              if (!isFinite(v1) || !satRel(sysOp1, v1)) continue;
+              var v2 = eval2D(sysF2str, x, y);
+              if (!isFinite(v2) || !satRel(sysOp2, v2)) continue;
+              feasible = true; break;
+            }
+          }
+        }catch(_){ feasible = false; }
+        sysFeasibleComputed = feasible;
+
+        var saysYes = (sysQuestionState === 'yes');
+        if (saysYes === feasible){
+          flash('msg2','ok','✅ Верно.');
+        } else {
+          flash('msg2','bad','❌ Неверно. Правильно: '+(feasible ? '<b>есть решения</b>' : '<b>нет решений</b>')+'.');
+        }
+
+        // показать график и финальный экран
+        byId('cardPlot').style.display = '';
+        drawSystemPlot(sysF1str, sysOp1, sysF2str, sysOp2);
+        show('cardDone');
+        byId('doneInfo').textContent = 'Система: '+sysEq1Raw+';  '+sysEq2Raw+' — '+(feasible?'область решений НЕ пуста':'область решений пуста (∅)');
+        return;
+      }
+
+      // === Ветка: система уравнений (ввод пар) ===
+      if (!userText){
+        // если пользователь ещё не решил вводить — можно подтолкнуть через опросник
+        var quiz = byId('existQuiz');
+        if (quiz && quiz.style.display !== 'none'){
+          flash('msg2','warn','Ответьте в опроснике и (если «Есть решения») нажмите «Ввести решение».'); 
+          return;
+        }
+        flash('msg2','bad','Введите пары (x;y) через «;», либо «нет решений».'); 
+        return;
+      }
+
+      if (systemSolutions.length === 0){
+        if (/^\s*нет решений\s*$/i.test(userText) || /^\s*нет решения\s*$/i.test(userText)){
+          flash('msg2','ok','✅ Верно: решений нет.');
+          show('cardDone');
+          byId('doneInfo').textContent = 'Система: '+sysEq1Raw+';  '+sysEq2Raw+' — решений нет.';
+        } else {
+          flash('msg2','bad','❌ Неверно. Ожидается «нет решений».');
+        }
+        return;
+      }
+
+      // разбор пар пользователя
+      function parsePairs(txt){
+        var out=[];
+        var rx = /\(\s*([^\s;()]+)\s*;\s*([^\s;()]+)\s*\)/g;
+        var m;
+        while ((m = rx.exec(txt)) !== null){
+          var sx = m[1], sy = m[2];
+          try{
+            var vx = safeEval(sx, {Math:Math});
+            var vy = safeEval(sy, {Math:Math});
+            if (isFinite(vx) && isFinite(vy)) out.push({x:vx,y:vy});
+          }catch(_){}
+        }
+        return out;
+      }
+      var userPts = parsePairs(userText);
+      if (!userPts.length){ flash('msg2','bad','Не распознал пары. Пример: <code>(1;2); (sqrt(2);0.5)</code>.'); return; }
+
+      function matchSets(A,B,tol){
+        tol = tol || SYS_TOL;
+        if (A.length !== B.length) return false;
+        var used = new Array(B.length).fill(false);
+        for (var a of A){
+          var ok=false;
+          for (var j=0;j<B.length;j++){
+            if (used[j]) continue;
+            if (Math.hypot(a.x-B[j].x, a.y-B[j].y) <= tol){ ok=true; used[j]=true; break; }
+          }
+          if(!ok) return false;
+        }
+        return true;
+      }
+      if (matchSets(userPts, systemSolutions, SYS_TOL)){
+        flash('msg2','ok','✅ Верно! Пары совпадают.');
+        show('cardDone');
+        var list  = systemSolutions.map(p=>'('+fmtNum(p.x)+'; '+fmtNum(p.y)+')').join('; ');
+        byId('doneInfo').textContent = 'Система: '+sysEq1Raw+';  '+sysEq2Raw+' — решения: '+list;
+      } else {
+        var list2 = systemSolutions.map(p=>'('+fmtNum(p.x)+'; '+fmtNum(p.y)+')').join('; ');
+        flash('msg2','bad','❌ Неверно. Ожидаются пары: '+list2);
+      }
+      return;
+    }
+
+    // Проверка неравенств (1D)
+    if (solutionIntervals){
+      var user = (byId('ans').value||'').trim();
+      if (!user){ flash('msg2','bad','Введите объединение промежутков, например: <code>(-∞;1] ∪ [2;+∞)</code>.'); return; }
+      let userIntervals;
+      try { userIntervals = parseUserIntervals(user); }
+      catch(err){ flash('msg2','bad','Не удалось разобрать интервалы: '+(err && err.message ? err.message : err)); return; }
+      var expected = solutionIntervals.merged.slice();
+      if (setsIntervalsEqual(expected, userIntervals, 1e-8)){
+        flash('msg2','ok','✅ Верно! Ваше множество совпадает с правильным.');
+        show('cardDone');
+        byId('doneInfo').textContent = 'Неравенство: '+eqText+' → решение: '+solutionIntervals.text;
+      } else {
+        flash('msg2','bad','❌ Неверно. Проверьте концы и тип скобок.');
+      }
+      return;
+    }
+
+    // Уравнение (1D)
+    var val = (byId('ans').value||'').trim().toLowerCase();
+    if(trueRoots.length === 0){
+      if(val === 'нет решений' || val === 'нет решения'){
+        flash('msg2','ok','✅ Верно: действительных корней нет.');
+        show('cardDone'); byId('doneInfo').textContent = 'Исходное: ' + eqText;
+      } else {
+        flash('msg2','bad','❌ Неверно: здесь нет действительных корней.');
+      }
+      return;
+    }
+    var userRoots = parseUserRootsList(byId('ans').value);
+    if(!userRoots.length){ flash('msg2','bad','Введите корни через «;» (пример: '+trueRoots.map(fmtNum).join('; ')+')'); return; }
+    var expectedRoots = trueRoots.slice().sort(function(a,b){return a-b;});
+    if(setsEqualNumeric(userRoots, expectedRoots)){
+      flash('msg2','ok','✅ Верно! Нули F(x): '+expectedRoots.map(fmtNum).join('; '));
+      show('cardDone'); byId('doneInfo').textContent = 'Исходное: ' + eqText + '  (отношение: '+relOp+')';
+    } else {
+      flash('msg2','bad','❌ Неверно. Ожидаются: '+expectedRoots.map(fmtNum).join('; '));
+    }
+  }catch(e){ flash('msg2','bad','Ошибка: '+(e && e.message ? e.message : e)); }
+}
+/* ===== Опросник для system с неравенствами ===== */
+(function(){
+  var yes = byId('pollYes');
+  var no  = byId('pollNo');
+  var enterBtn = byId('btnEnterSolution');
+
+  if (yes) yes.onclick = function(){
+    sysQuestionState = 'yes';
+    flash('msg2','ok','Вы выбрали: есть решения. Теперь нажмите «Проверить».');
+  };
+  if (no) no.onclick = function(){
+    sysQuestionState = 'no';
+    flash('msg2','ok','Вы выбрали: нет решений. Теперь нажмите «Проверить».');
+  };
+  if (enterBtn) enterBtn.onclick = function(){
+    byId('ans').style.display = '';
+    byId('kbdAns').style.display = '';
+    flash('msg2','warn','Введите точки решения системы в формате: (x;y); (..; ..)');
+  };
+
+  // кнопка «Проверить ответ» (универсально)
+  var btnChk = byId('btnCheck');
+  if (btnChk) btnChk.onclick = checkFinal;
+})();
+/* ============ Объяснение ============ */
+function showExplanation(){
+  try{
+    var roots = trueRoots.slice();
+    var html = '';
+
+    if (mode === 'calc') {
+      var shownVal = Math.round(calcResult*1e12)/1e12;
+      html += '<div class="flash ok"><b>Режим калькулятора</b></div>';
+      html += '<div class="flash ok">Исходное выражение: <code>'+calcExprRaw.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code></div>';
+      html += '<div class="flash ok">Нормализация: <code>'+calcExprNorm.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code></div>';
+      html += '<div class="flash ok">Результат = <b>'+shownVal+'</b>.</div>';
+      byId('expBody').innerHTML = html; show('cardExplain'); return;
+    }
+
+    if (mode === 'simplify') {
+      var simp = simplifyRaw(simplifyOriginal);
+      var htmlS = '';
+      htmlS += '<div class="flash ok"><b>Упрощение выражения</b></div>';
+      htmlS += '<div class="flash ok">Исходное: <code>'+simplifyOriginal.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code></div>';
+      htmlS += '<div class="flash ok">Шаг: '+simp.steps+'</div>';
+      htmlS += '<div class="flash ok">Результат: <code>'+simp.simplified.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code></div>';
+      if (simp.restrictions.length){ htmlS += '<div class="flash warn">ОДЗ: '+simp.restrictions.map(x=>'<code>'+x.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code>').join('; ')+'</div>'; }
+      else { htmlS += '<div class="flash ok"><small>ОДЗ без изменений.</small></div>'; }
+      byId('expBody').innerHTML = htmlS; show('cardExplain'); return;
+    }
+
+    if (mode === 'system') {
+      var esc = s=>s.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      var html2 = '';
+      html2 += '<div class="flash ok"><b>Система в ℝ²:</b></div>';
+      html2 += '<div class="flash ok"><code>'+esc(sysEq1Raw)+'</code>  &  <code>'+esc(sysEq2Raw)+'</code></div>';
+
+      if (!sysHasIneq){
+        if (systemSolutions.length){
+          var list = systemSolutions.map(p=>'('+fmtNum(p.x)+'; '+fmtNum(p.y)+')').join('; ');
+          html2 += '<div class="flash ok">Метод Ньютона (мультистарт) ⇒ решения: '+list+'.</div>';
+          html2 += '<div class="flash ok">Критерий: ∥F(x,y)∥ ≤ 1e-12; дедупликация ≤ '+SYS_TOL+'.</div>';
+        } else {
+          html2 += '<div class="flash bad">Решений не найдено в текущем окне. Увеличьте диапазоны x/y и повторите.</div>';
+        }
+      } else {
+        html2 += '<div class="flash ok">Включены неравенства. На графике заштрихована общая область.</div>';
+      }
+      byId('expBody').innerHTML = html2; show('cardExplain'); return;
+    }
+
+    html += '<div class="flash ok"><b>Приведение</b>: LHS '+relOp+' RHS → F(x)=LHS−RHS.</div>';
+    html += '<div class="flash ok"><b>Критические точки</b>: нули F(x)=0 и разрывы.</div>';
+    if (solutionIntervals){
+      html += '<div class="flash ok">Правильный ответ: '+solutionIntervals.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>';
+    } else {
+      if (roots.length){
+        html += '<div class="flash ok">Корни: '+roots.map(prettyNum).join('; ')+'</div>';
+      } else {
+        html += '<div class="flash warn">Действительных корней не найдено.</div>';
+      }
+    }
+    byId('expBody').innerHTML = html;
+    show('cardExplain');
+  } catch(e){
+    flash('msg2','bad','Ошибка при формировании объяснения: '+(e && e.message ? e.message : e));
+  }
+}
+
+/* ============ Инициализация ============ */
+function init(){
+  var el;
+  el = byId('btnStart');   if(el) el.addEventListener('click', start);
+  el = byId('btnCheck');   if(el) el.addEventListener('click', checkFinal);
+  el = byId('btnExplain'); if(el) el.addEventListener('click', showExplanation);
+// Опросник «есть ли решения»
+  var quizYes = byId('pollYes');
+  var quizNo  = byId('pollNo');
+  var btnEnter = byId('btnEnterSolution');
+
+  if (quizYes) quizYes.addEventListener('click', function(){
+    sysQuestionState = 'yes';
+    flash('msg2','ok','Вы выбрали: есть решения. Нажмите «Ввести решение».');
+    // если это система уравнений — даём ввести пары; если неравенства — ввод не нужен
+    if (sysHasIneq){
+      if (btnEnter) btnEnter.style.display = 'none';
+    } else {
+      if (btnEnter) btnEnter.style.display = '';
+    }
+  });
+
+  if (quizNo) quizNo.addEventListener('click', function(){
+    sysQuestionState = 'no';
+    if (btnEnter) btnEnter.style.display = 'none';
+    flash('msg2','warn','Вы выбрали: нет решений. Нажмите «Проверить» для подтверждения.');
+  });
+
+  if (btnEnter) btnEnter.addEventListener('click', function(){
+    if (sysQuestionState !== 'yes'){ flash('msg2','warn','Сначала выберите: «Есть решения».'); return; }
+    // Показать поле ввода пар решений для системы уравнений
+    if (!sysHasIneq){
+      byId('ans').style.display='';
+      byId('kbdAns').style.display='';
+      byId('btnCheck').style.display='';
+      flash('msg2','ok','Введите решения в формате: (x;y); (x2;y2); …');
+    } else {
+      flash('msg2','ok','Для систем неравенств вручной ввод не требуется — просто нажмите «Проверить».');
+    }
+  });
+
+  var modeSel = byId('mode');
+  if (modeSel) {
+    var toggleEq2 = function(){
+      var wrap = byId('eq2wrap');
+      if (!wrap) return;
+      wrap.style.display = (modeSel.value === 'system') ? '' : 'none';
+    };
+    modeSel.addEventListener('change', toggleEq2);
+    toggleEq2();
+  }
+
+  // Кнопки графика
+  var redraw = function(){
+    if (mode === 'system'){
+      drawSystemPlot(sysF1str, sysOp1, sysF2str, sysOp2);
+    } else {
+      drawPlot(leftExpr, trueRoots, solutionIntervals ? {merged:solutionIntervals.merged, singles:[], relOp:relOp} : null);
+    }
+  };
+  el = byId('btnRedraw'); if(el) el.addEventListener('click', redraw);
+  el = byId('btnResize'); if(el) el.addEventListener('click', redraw);
+  el = byId('btnReset');  if(el) el.addEventListener('click', function(){
+    byId('xmin').value = -10; byId('xmax').value = 10; byId('ymin').value = -10; byId('ymax').value = 10; redraw();
+  });
+  el = byId('btnZoomIn'); if(el) el.addEventListener('click', function(){
+    var xmin=+byId('xmin').value, xmax=+byId('xmax').value, ymin=+byId('ymin').value, ymax=+byId('ymax').value;
+    var cx=(xmin+xmax)/2, cy=(ymin+ymax)/2; var k=0.8;
+    var hx=(xmax-xmin)*k/2, hy=(ymax-ymin)*k/2;
+    byId('xmin').value=cx-hx; byId('xmax').value=cx+hx; byId('ymin').value=cy-hy; byId('ymax').value=cy+hy; redraw();
+  });
+  el = byId('btnZoomOut'); if(el) el.addEventListener('click', function(){
+    var xmin=+byId('xmin').value, xmax=+byId('xmax').value, ymin=+byId('ymin').value, ymax=+byId('ymax').value;
+    var cx=(xmin+xmax)/2, cy=(ymin+ymax)/2; var k=1.25;
+    var hx=(xmax-xmin)*k/2, hy=(ymax-ymin)*k/2;
+    byId('xmin').value=cx-hx; byId('xmax').value=cx+hx; byId('ymin').value=cy-hy; byId('ymax').value=cy+hy; redraw();
+  });
+}
+window.addEventListener('DOMContentLoaded', init);
+/* ===== ИНИЦИАЛИЗАЦИЯ UI/ОБРАБОТЧИКИ ===== */
+function toggleEq2(){
+  var m = byId('mode').value;
+  byId('eq2wrap').style.display = (m === 'system') ? '' : 'none';
+}
+byId('mode').addEventListener('change', toggleEq2);
+toggleEq2();
+
+/* Опросник «есть ли решения?» для system */
+(function(){
+  var yes = byId('pollYes'), no = byId('pollNo'), enter = byId('btnEnterSolution');
+  if (yes) yes.addEventListener('click', function(){
+    sysQuestionState = 'yes';
+    if (enter) enter.style.display = '';
+    flash('msg2','ok','Вы выбрали: <b>есть решения</b>. Нажмите «Ввести решение» или «Проверить».');
+  });
+  if (no) no.addEventListener('click', function(){
+    sysQuestionState = 'no';
+    if (enter) enter.style.display = 'none';
+    byId('ans').style.display = 'none';
+    byId('kbdAns').style.display = 'none';
+    flash('msg2','ok','Вы выбрали: <b>нет решений</b>. Нажмите «Проверить».');
+  });
+  if (enter) enter.addEventListener('click', function(){
+    byId('ans').style.display = '';
+    byId('kbdAns').style.display = '';
+    byId('answerHint').innerHTML = 'Введите пары решений через «;». Пример: <code>(1;2); (3.5;-1)</code>.';
+    flash('msg2','ok','Ввод решений включён.');
+  });
+})();
+
+/* Кнопки графика */
+function redrawPlot(){
+  try{
+    var m = byId('mode').value;
+    if (m === 'system'){
+      if (sysF1str && sysF2str) drawSystemPlot(sysF1str, sysOp1, sysF2str, sysOp2);
+    } else {
+      if (leftExpr) drawPlot(leftExpr, trueRoots||[], solutionIntervals ? { merged: solutionIntervals.merged, singles: [], relOp: relOp } : null);
+    }
+  }catch(e){ console.error(e); }
+}
+byId('btnRedraw').addEventListener('click', redrawPlot);
+
+byId('btnZoomIn').addEventListener('click', function(){
+  var c = getPlotConfig();
+  var zx = (c.xmax - c.xmin)*0.2, zy = (c.ymax - c.ymin)*0.2;
+  byId('xmin').value = (c.xmin + zx).toString();
+  byId('xmax').value = (c.xmax - zx).toString();
+  byId('ymin').value = (c.ymin + zy).toString();
+  byId('ymax').value = (c.ymax - zy).toString();
+  redrawPlot();
+});
+byId('btnZoomOut').addEventListener('click', function(){
+  var c = getPlotConfig();
+  var zx = (c.xmax - c.xmin)*0.25, zy = (c.ymax - c.ymin)*0.25;
+  byId('xmin').value = (c.xmin - zx).toString();
+  byId('xmax').value = (c.xmax + zx).toString();
+  byId('ymin').value = (c.ymin - zy).toString();
+  byId('ymax').value = (c.ymax + zy).toString();
+  redrawPlot();
+});
+byId('btnReset').addEventListener('click', function(){
+  byId('xmin').value = '-10';
+  byId('xmax').value = '10';
+  byId('ymin').value = '-10';
+  byId('ymax').value = '10';
+  redrawPlot();
+});
+byId('btnResize').addEventListener('click', redrawPlot);
+
+/* Кнопки «Проверить»/«Объяснение» */
+byId('btnCheck').addEventListener('click', checkFinal);
+byId('btnExplain').addEventListener('click', showExplanation);
+/* ============ Объяснение решения (по режимам) ============ */
+function showExplanation(){
+  function esc(s){
+    return String(s||'')
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;');
+  }
+
+  var html = '';
+
+  // 1) Калькулятор
+  if (mode === 'calc'){
+    if (!calcExprRaw){
+      flash('msg2','warn','Сначала введите выражение и нажмите «Начать».');
+      return;
+    }
+    html += '<p><b>Режим «Калькулятор»</b></p>';
+    html += '<ol>';
+    html += '<li>Записываем исходное выражение: <code>'+esc(calcExprRaw)+'</code>.</li>';
+    html += '<li>Подставляем все числа и последовательно выполняем действия в правильном порядке: сначала скобки и корни, затем умножение/деление, потом сложение/вычитание.</li>';
+    html += '<li>В результате получаем число <code>'+esc(prettyNum(calcResult))+'</code>.</li>';
+    html += '<li>Ваша задача — самостоятельно посчитать и получить такое же значение.</li>';
+    html += '</ol>';
+    byId('expBody').innerHTML = html;
+    show('cardExplain');
+    return;
+  }
+
+  // 2) Упрощение выражения
+  if (mode === 'simplify'){
+    if (!simplifyOriginal){
+      flash('msg2','warn','Сначала введите выражение для упрощения и нажмите «Начать».');
+      return;
+    }
+    html += '<p><b>Режим «Упрощение»</b></p>';
+    html += '<p>Исходное выражение: <code>'+esc(simplifyOriginal)+'</code></p>';
+    html += '<p>Ожидаемая упрощённая форма: <code>'+esc(simplifyExpected)+'</code></p>';
+    if (simplifyRestrictions && simplifyRestrictions.length){
+      html += '<p>Ограничения (ОДЗ): <code>'+esc(simplifyRestrictions.join('; '))+'</code></p>';
+    }
+    html += '<p><b>Идея метода:</b> программа не делает «полную алгебру», а проверяет, эквивалентно ли ваше выражение исходному на многих числах. Но простейшие алгебраические шаги (например, <code>(E)^2/(E) → (E)</code>) она всё-таки подсказывает.</p>';
+    if (simplifySteps){
+      html += '<p><b>Шаги упрощения в простых случаях:</b> '+esc(simplifySteps)+'</p>';
+    }
+    html += '<ol>';
+    html += '<li>Ищем одинаковые множители в числителе и знаменателе.</li>';
+    html += '<li>Сокращаем общий множитель (при условии, что он не равен нулю — это и есть ОДЗ).</li>';
+    html += '<li>После сокращения записываем выражение в более коротком виде.</li>';
+    html += '</ol>';
+    byId('expBody').innerHTML = html;
+    show('cardExplain');
+    return;
+  }
+
+  // 3) Система (x,y)
+  if (mode === 'system'){
+    if (!sysEq1Raw){
+      flash('msg2','warn','Сначала введите систему и нажмите «Начать».');
+      return;
+    }
+
+    html += '<p><b>Система уравнений/неравенств</b></p>';
+    html += '<p>Первая запись: <code>'+esc(sysEq1Raw)+'</code><br>';
+    html += 'Вторая запись: <code>'+esc(sysEq2Raw)+'</code></p>';
+
+    // 3a) Система уравнений (равенства)
+    if (!sysHasIneq){
+      html += '<p><b>Тип:</b> система уравнений для двух переменных x и y.</p>';
+      html += '<ol>';
+      html += '<li>Переносим всё в левую часть и записываем каждое уравнение как <code>F₁(x,y)=0</code> и <code>F₂(x,y)=0</code>.</li>';
+      html += '<li>На графике строятся линии <code>F₁(x,y)=0</code> и <code>F₂(x,y)=0</code>. Их пересечения и есть решения системы.</li>';
+      html += '<li>Численно программа приближённо находит точки пересечения (метод Ньютона) и удаляет дубликаты близких точек.</li>';
+      if (systemSolutions.length){
+        html += '<li>Полученные решения: <code>'+systemSolutions.map(function(p){return "("+fmtNum(p.x)+"; "+fmtNum(p.y)+")";}).join('; ')+'</code>.</li>';
+      } else {
+        html += '<li>В найденном окне построения пересечений нет, значит решений в этом диапазоне не обнаружено.</li>';
+      }
+      html += '</ol>';
+      byId('expBody').innerHTML = html;
+      show('cardExplain');
+      return;
+    }
+
+    // 3b) Система с неравенствами
+    html += '<p><b>Тип:</b> система неравенств в координатной плоскости.</p>';
+    html += '<ol>';
+    html += '<li>Каждое неравенство приводим к виду <code>F₁(x,y) ? 0</code> и <code>F₂(x,y) ? 0</code>, где «?» — это знак <code>&lt;, &lt;=, &gt;, &gt;=</code>.</li>';
+    html += '<li>На графике закрашивается область, где выполняется первое неравенство (жёлтая зона) и где выполняется второе (синяя зона).</li>';
+    html += '<li>Пересечение этих двух областей (розовая штриховка) — это набор всех пар (x,y), которые удовлетворяют сразу обоим неравенствам.</li>';
+    html += '<li>Программа проверяет, есть ли точки пересечения областей, перебирая много точек внутри окна построения.</li>';
+    html += '<li>Если хотя бы одна точка одновременно удовлетворяет обоим неравенствам, делаем вывод «есть решения». Если ни одна точка не подходит — «нет решений» (область пустая).</li>';
+    html += '</ol>';
+    byId('expBody').innerHTML = html;
+    show('cardExplain');
+    return;
+  }
+
+  // 4) Обычные уравнения/неравенства 1D (режим Авто)
+  if (!eqText){
+    flash('msg2','warn','Сначала введите выражение и нажмите «Начать».');
+    return;
+  }
+
+  var rel = parseRelation(eqText);
+
+  // 4a) Уравнение
+  if (relOp === '='){
+    html += '<p><b>Уравнение</b>: <code>'+esc(eqText)+'</code></p>';
+    html += '<ol>';
+    html += '<li>Переносим всё в левую часть и получаем уравнение вида <code>F(x) = 0</code>, где <code>F(x) = ('+esc(rel.left)+') - ('+esc(rel.right)+')</code>.</li>';
+    html += '<li>Программа численно измеряет значение функции F(x) на большом количестве точек и ищет, где она меняет знак. На таких промежутках есть корни.</li>';
+    html += '<li>На каждом найденном промежутке с изменением знака методом половинного деления (бисекции) и методом Ньютона уточняется корень.</li>';
+    if (trueRoots.length){
+      html += '<li>Полученные корни: <code>'+trueRoots.map(fmtNum).join('; ')+'</code>.</li>';
+    } else {
+      html += '<li>Функция не пересекает ось Ox, поэтому действительных корней нет.</li>';
+    }
+    html += '<li>Ваш ответ должен содержать все эти корни (или фразу «нет решений», если корней нет).</li>';
+    html += '</ol>';
+    byId('expBody').innerHTML = html;
+    show('cardExplain');
+    return;
+  }
+
+  // 4b) Неравенство
+  html += '<p><b>Неравенство</b>: <code>'+esc(eqText)+'</code></p>';
+  html += '<ol>';
+  html += '<li>Переносим всё в левую часть и записываем неравенство в виде <code>F(x) '+esc(relOp)+' 0</code>, где <code>F(x) = ('+esc(rel.left)+') - ('+esc(rel.right)+')</code>.</li>';
+  html += '<li>Находим все корни уравнения <code>F(x) = 0</code> и точки разрывов (там, где функция не существует). Эти точки делят ось Ox на промежутки.</li>';
+  html += '<li>Для каждого промежутка берём тестовую точку, подставляем её в F(x) и смотрим знак: если знак удовлетворяет неравенству (<code>'+esc(relOp)+'</code>), то весь промежуток входит в решение.</li>';
+  html += '<li>Если знак включающий (<code>&lt;=</code> или <code>&gt;=</code>), то корни, где <code>F(x)=0</code>, добавляются в решение как замкнутые точки (квадратные скобки).</li>';
+  if (solutionIntervals && solutionIntervals.text){
+    html += '<li>В результате объединяем все подходящие промежутки и получаем ответ в виде объединения промежутков: <code>'+esc(solutionIntervals.text)+'</code>.</li>';
+  } else {
+    html += '<li>Если подходящих промежутков нет, значит решений нет (множество решений пусто).</li>';
+  }
+  html += '<li>Вы должны записать ответ в формате промежутков, например <code>(-∞; 1] ∪ [2; +∞)</code>.</li>';
+  html += '</ol>';
+
+  byId('expBody').innerHTML = html;
+  show('cardExplain');
+}
+
+/* Привязываем кнопку "Показать объяснение" к функции */
+var _btnExplain = byId('btnExplain');
+if (_btnExplain){
+  _btnExplain.addEventListener('click', showExplanation);
+}
+</script>
+</html>
